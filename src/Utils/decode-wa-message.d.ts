@@ -46,6 +46,8 @@ export namespace DECRYPTION_RETRY_CONFIG {
     let baseDelayMs: number;
     let sessionRecordErrors: string[];
 }
+/** Maps a decryption error to the retry reason sent back to the sender. */
+export function getDecryptionRetryReason(error: any): any;
 export namespace NACK_REASONS {
     let StaleGroupAddressingMode: number;
     let SenderReachoutTimelocked: number;
@@ -96,5 +98,5 @@ export function decryptMessageNode(stanza: any, meId: any, meLid: any, repositor
     };
     category: any;
     author: any;
-    decrypt(): Promise<void>;
+    decrypt(): Promise<number | undefined>;
 };
