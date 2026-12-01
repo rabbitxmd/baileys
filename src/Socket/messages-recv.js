@@ -5,7 +5,7 @@ import { randomBytes } from 'crypto';
 import { proto } from '../../WAProto/index.js';
 import { DEFAULT_CACHE_TTLS, DEFAULT_CONNECTION_CONFIG, KEY_BUNDLE_TYPE, MIN_PREKEY_COUNT, PLACEHOLDER_MAX_AGE_SECONDS, STATUS_EXPIRY_SECONDS } from '../Defaults/index.js';
 import { ReachoutTimelockEnforcementType, WAMessageStatus, WAMessageStubType } from '../Types/index.js';
-import { ACCOUNT_RESTRICTED_TEXT, aesDecryptCTR, aesEncryptGCM, cleanMessage, Curve, decodeMediaRetryNode, decodeMessageNode, decryptMessageNode, delay, derivePairingCodeKey, encodeBigEndian, encodeSignedDeviceIdentity, extractAddressingContext, extractE2ESessionFromRetryReceipt, getCallStatusFromNode, getHistoryMsg, getNextPreKeys, getStatusFromReceiptType, handleIdentityChange, hkdf, MISSING_KEYS_ERROR_TEXT, NACK_REASONS, NO_MESSAGE_FOUND_ERROR_TEXT, RETRYABLE_ACK_CODES, RetryReason, SERVER_ERROR_CODES, toNumber, unixTimestampSeconds, xmppPreKey, xmppSignedPreKey } from '../Utils/index.js';
+import { ACCOUNT_RESTRICTED_TEXT, aesDecryptCTR, aesEncryptGCM, cleanMessage, Curve, decodeMediaRetryNode, decodeMessageNode, decryptMessageNode, delay, derivePairingCodeKey, encodeBigEndian, encodeSignedDeviceIdentity, extractAddressingContext, extractE2ESessionFromRetryReceipt, getCallStatusFromNode, getHistoryMsg, getNextPreKeys, getStatusFromReceiptType, handleIdentityChange, hkdf, isGroupStatusStanza, MISSING_KEYS_ERROR_TEXT, NACK_REASONS, NO_MESSAGE_FOUND_ERROR_TEXT, RETRYABLE_ACK_CODES, RetryReason, SERVER_ERROR_CODES, toNumber, unixTimestampSeconds, wrapGroupStatusMessage, xmppPreKey, xmppSignedPreKey } from '../Utils/index.js';
 import { makeMutex } from '../Utils/make-mutex.js';
 import { makeOfflineNodeProcessor } from '../Utils/offline-node-processor.js';
 import { buildAckStanza } from '../Utils/stanza-ack.js';
@@ -1305,6 +1305,10 @@ export const makeMessagesRecvSocket = (config) => {
                 if (msg.key?.remoteJid && msg.key?.id && msg.message && messageRetryManager) {
                     messageRetryManager.addRecentMessage(msg.key.remoteJid, msg.key.id, msg.message);
                 }
+                // A group status post must be recognisable as one, whichever stanza carried it.
+                if (msg.message && isGroupStatusStanza(node)) {
+                    msg.message = wrapGroupStatusMessage(msg.message);
+                }
 
                 if (msg.messageStubType === proto.WebMessageInfo.StubType.CIPHERTEXT && msg.category !== 'peer') {
                     if (msg?.messageStubParameters?.[0] === MISSING_KEYS_ERROR_TEXT) {
@@ -1614,8 +1618,29 @@ export const makeMessagesRecvSocket = (config) => {
             return exec(node, false).catch(err => onUnexpectedError(err, identifier));
         }
     };
+    // A group status posted from the WhatsApp app can arrive as its own <status from="group@g.us"> stanza.
+    // With a payload it is decoded like any message; without one a placeholder is emitted so the post is still seen.
+    const handleGroupStatusNode = async (node) => {
+        if (!isGroupStatusStanza(node))
+            return;
+        if (getBinaryNodeChild(node, 'enc'))
+            return handleMessage(node);
+        try {
+            const { fullMessage: msg } = decodeMessageNode(node, authState.creds.me.id, authState.creds.me.lid || '');
+            msg.message = { groupStatusMessageV2: { message: {} } };
+            msg.messageStubParameters = ['group_status_stanza'];
+            await sendMessageAck(node);
+            cleanMessage(msg, authState.creds.me.id, authState.creds.me.lid);
+            await upsertMessage(msg, node.attrs.offline ? 'append' : 'notify');
+        }
+        catch (error) {
+            logger.debug({ error, node: binaryNodeToString(node) }, 'could not read group status stanza');
+            await sendMessageAck(node).catch(() => { });
+        }
+    };
     const offlineNodeProcessor = makeOfflineNodeProcessor(new Map([
         ['message', handleMessage],
+        ['status', handleGroupStatusNode],
         ['call', handleCall],
         ['receipt', handleReceipt],
         ['notification', handleNotification]
@@ -1649,6 +1674,9 @@ export const makeMessagesRecvSocket = (config) => {
 
     ws.on('CB:message', async (node) => {
         await processNode('message', node, 'processing message', handleMessage);
+    });
+    ws.on('CB:status', async (node) => {
+        await processNode('status', node, 'processing group status', handleGroupStatusNode);
     });
     ws.on('CB:call', async (node) => {
         await processNode('call', node, 'handling call', handleCall);

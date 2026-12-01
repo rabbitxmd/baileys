@@ -48,6 +48,10 @@ export namespace DECRYPTION_RETRY_CONFIG {
 }
 /** Maps a decryption error to the retry reason sent back to the sender. */
 export function getDecryptionRetryReason(error: any): any;
+/** True when a raw stanza is a new group status post (a group `<status>` stanza or `<meta is_group_status>`). */
+export function isGroupStatusStanza(stanza: any): boolean;
+/** Wraps a decoded message in groupStatusMessageV2 unless it already is. */
+export function wrapGroupStatusMessage(message: any): any;
 export namespace NACK_REASONS {
     let StaleGroupAddressingMode: number;
     let SenderReachoutTimelocked: number;

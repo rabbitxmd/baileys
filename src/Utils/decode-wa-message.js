@@ -105,6 +105,56 @@ export const getDecryptionRetryReason = (error) => {
     return RetryReason.UnknownError;
 };
 
+const GROUP_STATUS_WRAPPERS = ['groupStatusMessage', 'groupStatusMessageV2'];
+const findStanzaNode = (node, predicate, depth = 0) => {
+    if (!node || typeof node !== 'object' || depth > 6)
+        return undefined;
+    if (predicate(node))
+        return node;
+    if (Array.isArray(node.content)) {
+        for (const child of node.content) {
+            const hit = findStanzaNode(child, predicate, depth + 1);
+            if (hit)
+                return hit;
+        }
+    }
+    return undefined;
+};
+
+/**
+ * True when a raw stanza is a NEW group status post: a `<status from="group@g.us">` stanza, or a `<message>`
+ * carrying `<meta is_group_status="true"/>`. Reactions, edits, pins, revokes and "group was mentioned" notices are not.
+ */
+export const isGroupStatusStanza = (stanza) => {
+    const attrs = stanza?.attrs;
+    if (!attrs?.id || !isJidGroup(attrs.from))
+        return false;
+    const flagged = findStanzaNode(stanza, node => node.tag === 'meta' &&
+        !!node.attrs &&
+        Object.entries(node.attrs).some(([key, value]) => /group.?status/i.test(key) && !/mention/i.test(key) && !/^(false|0|)$/i.test(String(value))));
+    if (stanza.tag !== 'status' && !flagged)
+        return false;
+    const meta = flagged || findStanzaNode(stanza, node => node.tag === 'meta');
+    if (/add_on/i.test(String(meta?.attrs?.content_type || '')))
+        return false;
+    if (attrs.edit && String(attrs.edit) !== '0')
+        return false;
+    if (attrs.category === 'peer')
+        return false;
+    if (attrs.type && /^(reaction|poll_update|poll_vote|event_response|pin|keep|revoke)$/i.test(String(attrs.type)))
+        return false;
+    return true;
+};
+
+/** Puts a decoded message inside the group status wrapper, unless it already is. */
+export const wrapGroupStatusMessage = (message) => {
+    if (!message || typeof message !== 'object')
+        return message;
+    if (GROUP_STATUS_WRAPPERS.some(key => message[key]))
+        return message;
+    return { groupStatusMessageV2: { message } };
+};
+
 export const NACK_REASONS = {
     StaleGroupAddressingMode: 421,
     SenderReachoutTimelocked: 463,
