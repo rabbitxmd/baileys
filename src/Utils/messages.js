@@ -1031,7 +1031,8 @@ export const generateWAMessageContent = async (message, options) => {
         }
         const usesExtendedPollSettings = Boolean(message.poll.endDate) ||
             message.poll.hideVoter === true ||
-            message.poll.canAddOption === true;
+            message.poll.canAddOption === true ||
+            message.poll.shuffleOptions === true;
         const pollCreationMessage = {
             name: message.poll.name,
             selectableOptionsCount: message.poll.selectableCount,
@@ -1039,7 +1040,9 @@ export const generateWAMessageContent = async (message, options) => {
             endTime: message.poll.endDate ? message.poll.endDate.getTime() : undefined,
 
             hideParticipantName: message.poll.hideVoter || undefined,
-            allowAddOption: message.poll.canAddOption || undefined
+            allowAddOption: message.poll.canAddOption || undefined,
+            // each voter sees the options in a different order
+            shuffleOptions: message.poll.shuffleOptions || undefined
         };
         if (hasPollOptionImage) {
             pollCreationMessage.pollContentType = proto.Message.PollContentType.IMAGE;
