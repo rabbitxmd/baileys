@@ -62,17 +62,15 @@ export const buildPaymentDetails = ({ serviceType, amount, currency, payeeName, 
     })
 }
 
-export const buildVpcRequest = ({ requestId, token, payloadSchemaVersion = 1, scopeHint } = {}) => {
-    const hasId = requestId !== undefined && requestId !== null && requestId !== ''
+export const buildVpcRequest = ({ token, payloadSchemaVersion = 1, scopeHint } = {}) => {
     const hasToken = token !== undefined && token !== null && token.length !== 0
-    if (!hasId && !hasToken) {
-        throw new TypeError('vpcRequest needs a requestId or a token')
+    if (!hasToken) {
+        // the old string requestId field no longer exists in the WhatsApp proto; only the token is sent
+        throw new TypeError('vpcRequest needs a token')
     }
     return drop({
         payloadSchemaVersion,
-        // newer WhatsApp builds replaced requestId with token; both are kept so either works
-        requestId: hasId ? String(requestId) : undefined,
-        token: hasToken ? (typeof token === 'string' ? Buffer.from(token, 'base64') : token) : undefined,
+        token: typeof token === 'string' ? Buffer.from(token, 'base64') : token,
         scopeHint: resolveEnum(VpcScopeHint, scopeHint, 'vpcRequest.scopeHint', undefined)
     })
 }

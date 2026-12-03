@@ -344,7 +344,7 @@ const prepareProductMessage = async (message, options) => {
 };
 
 const prepareStickerPackMessage = async (message, options) => {
-    const { cover, stickers = [], name = '📦 Sticker Pack', publisher = 'GitHub: RabbitXmd', description = '🏷️ RabbitXmd/baileys' } = message;
+    const { cover, stickers = [], name = '📦 Sticker Pack', publisher = 'GitHub: rexxhayanasi', description = '🏷️ rexxhayanasi/elaina' } = message;
     if (stickers.length > 60) {
         throw new Boom('Sticker pack exceeds the maximum limit of 60 stickers', { statusCode: 400 });
     }
@@ -1890,6 +1890,7 @@ export const FUTURE_PROOF_MESSAGE_KEYS = [
     'acp2SettingMessage',
     'associatedChildMessage',
     'audioStickerMessage',
+    'audioStickerPackMessage',
     'botForwardedMessage',
     'botGroupParticipantMessage',
     'botInvokeMessage',

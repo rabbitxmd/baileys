@@ -1148,7 +1148,7 @@ test('interactive-mixing', async () => {
 
     const content = await generateWAMessageContent({
         text: teks,
-        footer: 'RabbitXmd',
+        footer: 'Elaina',
         nativeFlow: [{ text: 'Menu', id: '.menu' }, { text: 'Situs', url: 'https://nixel.dev' }],
         bloksWidget: { type: 'im_a2ui', uuid: 'u-1', fallback: teks, data: '{"type":"info_card"}' }
     }, options);
@@ -1319,7 +1319,7 @@ test('airich-namespace', async () => {
 test('toolkit-image-source', async () => {
     const { Toolkit } = await import('../src/index.js');
     const bytes = Buffer.from(JPEG_320x200_BASE64, 'base64');
-    const file = join(tmpdir(), `rabbitxmd-toolkit-${Date.now()}.jpg`);
+    const file = join(tmpdir(), `elaina-toolkit-${Date.now()}.jpg`);
     await fs.writeFile(file, bytes);
 
     try {

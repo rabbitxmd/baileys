@@ -208,7 +208,7 @@ export function makeCommunitiesSocket(config: any): {
     updateCoverPhoto: (photo: any) => Promise<any>;
     removeCoverPhoto: (id: any) => Promise<any>;
     sendMessageAck: (node: any, errorCode: any) => Promise<void>;
-    sendRetryRequest: (node: any, forceIncludeKeys?: boolean) => Promise<void>;
+    sendRetryRequest: (node: any, forceIncludeKeys?: boolean, errorCode?: number) => Promise<void>;
     rejectCall: (callId: any, callFrom: any) => Promise<void>;
     fetchMessageHistory: (count: any, oldestMsgKey: any, oldestMsgTimestamp: any) => Promise<any>;
     requestPlaceholderResend: (messageKey: any, msgData: any) => Promise<any>;
@@ -566,8 +566,18 @@ export function makeCommunitiesSocket(config: any): {
     sendWAMBuffer: (wamBuffer: any) => Promise<any>;
     executeUSyncQuery: (usyncQuery: any) => Promise<any>;
     onWhatsApp: (...phoneNumber: any[]) => Promise<any>;
-    onWhatsAppUsername: (...usernames: any[]) => Promise<any>;
-    getUsernames: (...jids: any[]) => Promise<any>;
+    onWhatsAppUsername: (...usernames: (string | {
+        username: string;
+        pin?: string;
+        usernameKey?: string;
+    })[]) => Promise<Array<{
+        jid: string;
+        exists: boolean;
+    }>>;
+    getUsernames: (...jids: (string | string[])[]) => Promise<Array<{
+        jid: string;
+        username: string;
+    }>>;
     fetchAccountReachoutTimelock: () => Promise<{
         isActive: boolean;
         timeEnforcementEnds: Date | undefined;

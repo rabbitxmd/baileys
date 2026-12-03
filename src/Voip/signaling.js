@@ -13,7 +13,7 @@ const loadBaileys = async () => {
         _baileysModule = await import("../index.js");
         return _baileysModule;
     } catch {
-        throw new Error("Could not import internal RabbitXmd Baileys module.");
+        throw new Error("Could not import internal Elaina Baileys module.");
     }
 };
 

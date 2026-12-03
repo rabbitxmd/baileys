@@ -76,6 +76,7 @@ export namespace SERVER_ERROR_CODES {
     let NewChatMessagesCapped: string;
 }
 export const RETRYABLE_ACK_CODES: Set<string>;
+export function getDecryptionRetryReason(error: any): any;
 export function extractAddressingContext(stanza: any): {
     addressingMode: any;
     senderAlt: any;

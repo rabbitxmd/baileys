@@ -371,7 +371,7 @@ test('a2ui-bloks-rich', async () => {
     const components = [
         a2uiColumn('root', ['img', 't1']),
         a2uiImage('img', 'https://files.catbox.moe/5hojci.jpg'),
-        a2uiText('t1', 'RabbitXmd Bot')
+        a2uiText('t1', 'Elaina Bot')
     ];
 
     const section = buildA2UISection(components, { uuid: 'u-1' });
@@ -400,7 +400,7 @@ test('a2ui-bloks-rich', async () => {
     assert.equal(info.a2ui.root, 'root');
     assert.equal(info.a2ui.components.length, 3);
     assert.equal(info.a2ui.catalogId, undefined);
-    assert.equal(info.text, 'RabbitXmd Bot');
+    assert.equal(info.text, 'Elaina Bot');
 
     await assert.rejects(() => sendA2UIBloks(null, '2@s.whatsapp.net', components), TypeError);
     await assert.rejects(() => sendA2UIBloks(sock, '', components), TypeError);
@@ -1495,7 +1495,7 @@ test('airich-verification-flag', async () => {
      * The default now omits the proof entirely, so the state is UNKNOWN and that branch is
      * never reached. build() reports which of the three shapes went out.
      */
-    const omitted = await new AIRich({}).setTitle('RabbitXmd AI').addMetadata('Sumber: BMKG').build('628@s.whatsapp.net');
+    const omitted = await new AIRich({}).setTitle('Elaina AI').addMetadata('Sumber: BMKG').build('628@s.whatsapp.net');
     assert.equal(omitted.aiVerification, 'omitted', 'the default no longer ships a fake proof');
     assert.equal('verificationMetadata' in omitted.message.messageContextInfo.botMetadata, false, 'no proof field at all → state UNKNOWN, not FAILED');
 

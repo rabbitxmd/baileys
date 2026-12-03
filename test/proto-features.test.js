@@ -21,17 +21,16 @@ test('paymentDetails round-trips through readPaymentDetails', () => {
 });
 
 test('vpcRequest accepts enum names or numbers and rejects bad input', () => {
-    assert.equal(buildVpcRequest({ requestId: 'r1', scopeHint: 'waffle' }).scopeHint, VpcScopeHint.WAFFLE);
-    assert.equal(buildVpcRequest({ requestId: 1, scopeHint: 4 }).scopeHint, 4);
-    assert.equal(buildVpcRequest({ requestId: 'r1' }).payloadSchemaVersion, 1);
-    assert.equal('scopeHint' in buildVpcRequest({ requestId: 'r1' }), false);
-    assert.throws(() => buildVpcRequest({}), /requestId or a token/);
-    const withToken = buildVpcRequest({ token: new Uint8Array([1, 2]) });
-    assert.deepEqual([...withToken.token], [1, 2]);
-    assert.equal('requestId' in withToken, false);
+    const tok = new Uint8Array([1, 2]);
+    assert.equal(buildVpcRequest({ token: tok, scopeHint: 'waffle' }).scopeHint, VpcScopeHint.WAFFLE);
+    assert.equal(buildVpcRequest({ token: tok, scopeHint: 4 }).scopeHint, 4);
+    assert.equal(buildVpcRequest({ token: tok }).payloadSchemaVersion, 1);
+    assert.equal('scopeHint' in buildVpcRequest({ token: tok }), false);
+    assert.throws(() => buildVpcRequest({}), /needs a token/);
+    assert.throws(() => buildVpcRequest({ requestId: 'r1' }), /needs a token/);
     assert.deepEqual([...buildVpcRequest({ token: 'AQI=' }).token], [1, 2]);
-    assert.throws(() => buildVpcRequest({ requestId: 'r', scopeHint: 'nope' }), /unknown value/);
-    assert.throws(() => buildVpcRequest({ requestId: 'r', scopeHint: 99 }), /unknown value/);
+    assert.throws(() => buildVpcRequest({ token: tok, scopeHint: 'nope' }), /unknown value/);
+    assert.throws(() => buildVpcRequest({ token: tok, scopeHint: 99 }), /unknown value/);
 });
 
 test('requestLocationUpdate needs the original key and defaults to cancel', () => {

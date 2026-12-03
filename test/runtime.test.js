@@ -257,7 +257,7 @@ test('auth-state-sqlite', async () => {
         console.log('sqlite auth state tests skipped, better-sqlite3 is not installed');
     }
     else {
-        const dir = mkdtempSync(join(tmpdir(), 'rabbitxmd-sqlite-auth-'));
+        const dir = mkdtempSync(join(tmpdir(), 'elaina-sqlite-auth-'));
         const dbPath = join(dir, 'session.db');
         try {
             const auth = await useSqliteAuthState({ dbPath });
@@ -275,6 +275,10 @@ test('auth-state-sqlite', async () => {
             assert.ok(synced.key1 instanceof proto.Message.AppStateSyncKeyData, 'an app state key comes back as its message type');
 
             assert.deepEqual(await auth.state.keys.get('pre-key', ['404']), {}, 'an unknown id is absent');
+
+            const falsyValues = { zero: 0, no: false, empty: '' };
+            await auth.state.keys.set({ example: falsyValues });
+            assert.deepEqual(await auth.state.keys.get('example', Object.keys(falsyValues)), falsyValues, 'falsy values survive the round trip');
 
             await auth.state.keys.set({ 'pre-key': { 1: null } });
             assert.deepEqual(await auth.state.keys.get('pre-key', ['1']), {}, 'a null value deletes the row');
