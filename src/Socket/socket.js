@@ -310,6 +310,19 @@ export const makeSocket = (config) => {
     };
     const ev = makeEventBuffer(logger, config.maxEventListeners);
     const { creds } = authState;
+    // A session saved in the middle of pairing (number written, never completed) cannot log in and blocks the next
+    // pairing code. Detect it at startup and clear the temporary values.
+    const ensureAuthCreds = () => {
+        if (creds.me?.id && !creds.registered && !creds.account) {
+            logger.warn({ me: creds.me.id }, 'found half-paired credentials from an interrupted pairing, clearing them');
+            creds.me = undefined;
+            creds.pairingCode = undefined;
+            ev.emit('creds.update', { me: undefined, pairingCode: undefined });
+            return true;
+        }
+        return false;
+    };
+    ensureAuthCreds();
 
     const keys = addTransactionCapability(authState.keys, logger, transactionOpts);
     const signalRepository = makeSignalRepository({ creds, keys }, logger, pnFromLIDUSync);
@@ -636,11 +649,19 @@ export const makeSocket = (config) => {
     };
 
     let pendingPairing;
-    const clearPendingPairing = () => {
-        if (pendingPairing?.timer) {
-            clearTimeout(pendingPairing.timer);
+    // Puts creds.me / creds.pairingCode back to what they were before requestPairingCode() wrote temporary values,
+    // so a failed, expired or cancelled request never leaves a half-paired session behind.
+    const clearPendingPairing = (rollback = true) => {
+        const pending = pendingPairing;
+        if (pending?.timer) {
+            clearTimeout(pending.timer);
         }
         pendingPairing = undefined;
+        if (pending && rollback && pending.backup && !authState.creds.registered && !authState.creds.account) {
+            authState.creds.me = pending.backup.me;
+            authState.creds.pairingCode = pending.backup.pairingCode;
+            ev.emit('creds.update', { me: authState.creds.me, pairingCode: authState.creds.pairingCode });
+        }
     };
 
     const cancelPairingCode = () => {
@@ -648,7 +669,8 @@ export const makeSocket = (config) => {
         clearPendingPairing();
         return wasPending;
     };
-    socketEndHandlers.push(clearPendingPairing);
+    const abortPendingPairing = cancelPairingCode;
+    socketEndHandlers.push(() => clearPendingPairing());
     const requestPairingCode = async (phoneNumber, customPairingCode) => {
         if (pendingPairing) {
             const secondsLeft = Math.max(0, Math.ceil((pendingPairing.expiresAt - Date.now()) / 1000));
@@ -671,10 +693,15 @@ export const makeSocket = (config) => {
         const guardMs = pairingCodeTimeoutMs + PAIRING_RESPONSE_GRACE_MS;
         const timer = setTimeout(() => {
             logger.info({ phoneNumber: normalizedNumber }, 'pairing code expired without being used');
-            pendingPairing = undefined;
+            clearPendingPairing();
         }, guardMs);
         timer.unref?.();
-        pendingPairing = { phoneNumber: normalizedNumber, expiresAt: Date.now() + pairingCodeTimeoutMs, timer };
+        pendingPairing = {
+            phoneNumber: normalizedNumber,
+            expiresAt: Date.now() + pairingCodeTimeoutMs,
+            timer,
+            backup: { me: authState.creds.me, pairingCode: authState.creds.pairingCode }
+        };
         authState.creds.pairingCode = pairingCode;
         authState.creds.me = {
             id: jidEncode(normalizedNumber, 's.whatsapp.net'),
@@ -695,6 +722,8 @@ export const makeSocket = (config) => {
                     {
                         tag: 'link_code_companion_reg',
                         attrs: {
+                            // WhatsApp only accepts the jid as an attribute of link_code_companion_reg
+                            jid: authState.creds.me.id,
                             stage: 'companion_hello',
                             should_show_push_notification: 'true'
                         },
@@ -718,18 +747,6 @@ export const makeSocket = (config) => {
                                 tag: 'companion_platform_display',
                                 attrs: {},
                                 content: `${browser[1]} (${browser[0]})`
-                            },
-                            {
-                                tag: 'link_code_primary_by_phone_deprecated',
-                                attrs: {},
-                                content: [
-                                    {
-                                        tag: 'link_code_companion_reg',
-                                        attrs: {
-                                            jid: authState.creds.me.id
-                                        }
-                                    }
-                                ]
                             },
                             {
                                 tag: 'link_code_pairing_nonce',
@@ -846,7 +863,7 @@ export const makeSocket = (config) => {
         logger.debug('pair success recv');
         try {
             updateServerTimeOffset(stanza);
-            clearPendingPairing();
+            clearPendingPairing(false);
             const { reply, creds: updatedCreds } = configureSuccessfulPairing(stanza, creds);
             logger.info({ me: updatedCreds.me, platform: updatedCreds.platform }, 'pairing configured successfully, expect to restart the connection...');
             ev.emit('creds.update', updatedCreds);
@@ -1081,6 +1098,8 @@ export const makeSocket = (config) => {
         rotateSignedPreKey,
         requestPairingCode,
         cancelPairingCode,
+        abortPendingPairing,
+        ensureAuthCreds,
         updateServerTimeOffset,
         sendUnifiedSession,
         wamBuffer: publicWAMBuffer,

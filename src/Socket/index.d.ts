@@ -561,6 +561,8 @@ declare function makeWASocket(config: UserFacingSocketConfig): {
     rotateSignedPreKey: () => Promise<void>;
     requestPairingCode: (phoneNumber: any, customPairingCode: any) => Promise<any>;
     cancelPairingCode: () => boolean;
+    abortPendingPairing: () => boolean;
+    ensureAuthCreds: () => boolean;
     updateServerTimeOffset: ({ attrs }: {
         attrs: any;
     }) => void;
