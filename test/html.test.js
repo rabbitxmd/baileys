@@ -165,11 +165,11 @@ test('html-media', async () => {
     assert.throws(() => htmlMedia(Buffer.from('x'), { mimetype: 'video/mp4', tag: 'iframe' }), TypeError);
     assert.throws(() => htmlMedia(Buffer.from('x'), { mimetype: 'video/mp4', id: '9bad' }), TypeError);
 
-    const clip = htmlMedia(Buffer.from('fake mp4 bytes'), { mimetype: 'video/mp4', id: 'clip', label: 'Tap untuk memuat' });
+    const clip = htmlMedia(Buffer.from('fake mp4 bytes'), { mimetype: 'video/mp4', id: 'clip', label: 'Tap to load' });
 
     assert.match(clip, /<video id="clip" controls preload="none" playsinline><\/video>/);
     assert.match(clip, /<button id="clip_go"/);
-    assert.match(clip, /Tap untuk memuat/);
+    assert.match(clip, /Tap to load/);
     assert.match(clip, /data:video\/mp4;base64,/);
 
     /** The source must not sit in the src attribute, or the tap gate is decorative. */

@@ -17,63 +17,62 @@
 
 ## Contents
 
-- [📌 Overview](#readme-section-01)
-- [⚙️ Requirements](#readme-section-02)
-- [📦 Installation](#readme-section-03)
-- [📥 Import](#readme-section-04)
-- [🚀 Basic Connection](#readme-section-05)
-- [💾 Session Storage](#readme-section-06)
-- [🔐 Pairing Code](#readme-section-07)
-- [📩 Receiving Messages](#readme-section-08)
-- [📡 Event](#readme-section-09)
-- [Event reference, bot-address checks, and anti-link moderation](#readme-event-moderation)
-- [🪪 LID / PN / JID Addressing](#readme-section-10)
-- [💬 Sending Messages](#readme-section-11)
-- [📰 External Ad Reply](#readme-section-12)
-- [🖼️ Rich Link Card](#readme-section-13)
-- [🧱 Integrated MessageBuilder](#readme-section-14)
-- [💸 Split Payment and Reminders](#readme-section-15)
-- [📊 Link Preview Status Style](#readme-section-16)
-- [🎬 Reading Social Link Previews](#readme-section-17)
-- [Button](#readme-section-18)
-- [Selection / List](#readme-section-19)
-- [ButtonV2](#readme-section-20)
-- [Carousel](#readme-section-21)
-- [AIRich](#readme-section-22)
-- [🖼️ Album Messages](#readme-section-23)
-- [🎞️ Paired Photo + Video (imgvid)](#readme-section-24)
-- [📸 Status](#readme-section-25)
-- [📢 Newsletter / Channel](#readme-section-26)
-- [🪪 Username & Info](#readme-section-27)
-- [👥 Group Management](#readme-section-28)
-- [🏘️ Communities](#readme-section-29)
-- [🔒 Privacy Settings](#readme-section-30)
-- [📨 All Message Types](#readme-section-31)
-- [👀 Presence and Read Receipts](#readme-section-32)
-- [🗂️ Chat State](#readme-section-33)
-- [🏷️ Label](#readme-section-34)
-- [🛍️ Business and Catalog](#readme-section-35)
-- [📞 Calls](#readme-section-36)
-- [📷 Profile Photo](#readme-section-37)
-- [🧰 Useful Exports](#readme-section-38)
-- [🔄 Updating the WhatsApp Web Version](#readme-section-39)
-- [⏰ Scheduled Messages](#readme-section-40)
-- [🧪 Modern WhatsApp Message API](#readme-section-41)
-- [🛡️ Account Health Signals](#readme-section-42)
-- [🐞 Troubleshooting](#readme-section-43)
+- [📌 Overview](#overview)
+- [⚙️ Requirements](#requirements)
+- [📦 Installation](#installation)
+- [📥 Import](#import)
+- [🚀 Basic Connection](#basic-connection)
+- [💾 Session Storage](#session-storage)
+- [🔐 Pairing Code](#pairing-code)
+- [📩 Receiving Messages](#receiving-messages)
+- [📡 Event](#event)
+- [Event reference, bot-address checks, and anti-link moderation](#event-reference-bot-address-checks-and-anti-link-moderation)
+- [🪪 LID / PN / JID Addressing](#lid-pn-jid-addressing)
+- [💬 Sending Messages](#sending-messages)
+- [📰 External Ad Reply](#external-ad-reply)
+- [🖼️ Rich Link Card](#rich-link-card)
+- [🧱 Integrated MessageBuilder](#integrated-messagebuilder)
+- [💸 Split Payment and Reminders](#split-payment-and-reminders)
+- [📊 Link Preview Status Style](#link-preview-status-style)
+- [🎬 Reading Social Link Previews](#reading-social-link-previews)
+- [Button](#button)
+- [Selection / List](#selection-list)
+- [ButtonV2](#buttonv2)
+- [Carousel](#carousel)
+- [AIRich](#airich)
+- [🖼️ Album Messages](#album-messages)
+- [🎞️ Paired Photo + Video (imgvid)](#paired-photo-video-imgvid)
+- [📸 Status](#status)
+- [📢 Newsletter / Channel](#newsletter-channel)
+- [🪪 Username & Info](#username-info)
+- [👥 Group Management](#group-management)
+- [🏘️ Communities](#communities)
+- [🔒 Privacy Settings](#privacy-settings)
+- [📨 All Message Types](#all-message-types)
+- [👀 Presence and Read Receipts](#presence-and-read-receipts)
+- [🗂️ Chat State](#chat-state)
+- [🏷️ Label](#label)
+- [🛍️ Business and Catalog](#business-and-catalog)
+- [📞 Calls](#calls)
+- [📷 Profile Photo](#profile-photo)
+- [🧰 Useful Exports](#useful-exports)
+- [🔄 Updating the WhatsApp Web Version](#updating-the-whatsapp-web-version)
+- [⏰ Scheduled Messages](#scheduled-messages)
+- [🧪 Modern WhatsApp Message API](#modern-whatsapp-message-api)
+- [🛡️ Account Health Signals](#account-health-signals)
+- [🐞 Troubleshooting](#troubleshooting)
 - [License and attribution](#license-and-attribution)
 
 ---
 
-<a id="readme-section-01"></a>
-<a id="-ringkasan"></a>
+<a id="overview"></a>
 ## 📌 Overview
 
 `@whiskeysockets/baileys` is a modern, ESM-oriented Baileys fork for WhatsApp Multi-Device development.
 
 This package combines the socket layer, protocol utilities, LID-aware addressing support, and a built-in MessageBuilder in a single dependency. Buttons, native-flow messages, carousels, and AIRich layouts can be used directly from this package without installing a separate builder dependency.
 
-<a id="-yang-menonjol"></a>
+<a id="highlights"></a>
 ### ✨ Highlights
 
 | Feature | Description |
@@ -92,46 +91,45 @@ This package combines the socket layer, protocol utilities, LID-aware addressing
 | 🗄️ Database Sessions | Stores sessions in SQLite, PostgreSQL, MySQL, MongoDB, Redis, or NekoDB instead of files. |
 | 📦 ESM | ESM-first package; requires Node.js 20+, with Node.js 22 or later recommended. |
 
-<a id="-apa-saja-yang-bisa-dilakukan"></a>
+<a id="what-can-you-do"></a>
 ### 🗺️ What Can You Do?
 
 New here? This is the whole library at a glance. Each row links to the section that shows the code.
 
 | I want to… | Use | Read |
 |---|---|---|
-| Log in and stay logged in | `useMultiFileAuthState`, `usePostgresAuthState`, … | [Session Storage](#-penyimpanan-sesi) |
-| Log in without scanning a QR code | pairing code | [Pairing Code](#-kode-pairing) |
-| Respond to incoming messages | `messages.upsert` | [Receiving Messages](#-menerima-pesan), [Events](#-event) |
-| Send text, images, videos, files, locations, polls | `sock.sendMessage` | [Sending Messages](#-mengirim-pesan) |
-| Send buttons, lists, carousels | `Button`, `ButtonV2`, `Carousel` | [Built-in MessageBuilder](#-messagebuilder-terintegrasi) |
-| Send AI-style cards | `AIRich`, A2UI | [AIRich](#airich), [A2UI Cards](#kartu-a2ui) |
-| Read rich messages sent by other bots | `readRichMessage` | [Reading Rich Messages](#membaca-balik-pesan-rich) |
-| Send multiple photos as a single post | album message | [Album Messages](#-pesan-album) |
-| Manage channels | channel helper | [Newsletter / Channel](#-newsletter--channel) |
-| Manage groups | `groupCreate`, `groupParticipantsUpdate`, … | [Group Management](#-pengelolaan-grup) |
-| Manage communities | community helper | [Communities](#-komunitas) |
-| Block, unblock, report spam | `updateBlockStatus`, `reportSpam` | [Privacy Settings](#-pengaturan-privasi) |
-| Show typing, read receipts, presence | `sendPresenceUpdate`, `readMessages` | [Presence and Read Receipts](#-presence-dan-tanda-dibaca) |
-| Pin, archive, mute, star chats | `chatModify` | [Chat State](#-keadaan-chat) |
-| Use business labels and catalogs | label and catalog helpers | [Labels](#-label), [Business and Catalogs](#-bisnis-dan-katalog) |
-| Create call links, reject calls | `createCallLink`, `rejectCall` | [Calls](#-panggilan) |
-| Call people and play audio | `makeVoipClient`, `voip.call` | [Making Voice Calls](#melakukan-panggilan-suara) |
-| Play a song queue during a call | `playlist`, `enqueue`, `idle` | [Playing an Audio Queue](#memainkan-antrean-audio) |
-| Send video or share your screen during a call | `video: true`, `screenShare: true` | [Video Calls](#panggilan-video), [Screen Sharing](#berbagi-layar) |
-| Call an entire group at once | `voip.callGroup` | [Group Calls](#panggilan-grup) |
-| Answer or reject incoming calls, hear the caller, speak live, run group calls | `attachCalls` | [Call Kit](#call-kit-incoming-calls-and-live-audio) |
-| Change or read a profile photo | profile photo helper | [Profile Photos](#-foto-profil) |
-| Schedule messages for later | scheduled messages | [Scheduled Messages](#-pesan-terjadwal) |
-| Keep up with WhatsApp Web changes | `npm run wa:update` | [Updating the WhatsApp Web Version](#-memperbarui-versi-whatsapp-web) |
-| Know when my number is having problems | account health signals | [Account Health Signals](#-sinyal-kesehatan-akun) |
-| Understand the difference between LID and PN jids | addressing helper | [LID / PN / JID Addressing](#-pengalamatan-lid--pn--jid) |
-| Know why `conversation` is empty | `normalizeMessageContent` | [All Message Types](#-semua-jenis-pesan) |
-| Fix what's broken | — | [Troubleshooting](#-penanganan-masalah) |
+| Log in and stay logged in | `useMultiFileAuthState`, `usePostgresAuthState`, … | [Session Storage](#session-storage) |
+| Log in without scanning a QR code | pairing code | [Pairing Code](#pairing-code) |
+| Respond to incoming messages | `messages.upsert` | [Receiving Messages](#receiving-messages), [Events](#event) |
+| Send text, images, videos, files, locations, polls | `sock.sendMessage` | [Sending Messages](#sending-messages) |
+| Send buttons, lists, carousels | `Button`, `ButtonV2`, `Carousel` | [Built-in MessageBuilder](#integrated-messagebuilder) |
+| Send AI-style cards | `AIRich`, A2UI | [AIRich](#airich), [A2UI Cards](#a2ui-cards) |
+| Read rich messages sent by other bots | `readRichMessage` | [Reading Rich Messages](#reading-rich-messages-back) |
+| Send multiple photos as a single post | album message | [Album Messages](#album-messages) |
+| Manage channels | channel helper | [Newsletter / Channel](#newsletter-channel) |
+| Manage groups | `groupCreate`, `groupParticipantsUpdate`, … | [Group Management](#group-management) |
+| Manage communities | community helper | [Communities](#communities) |
+| Block, unblock, report spam | `updateBlockStatus`, `reportSpam` | [Privacy Settings](#privacy-settings) |
+| Show typing, read receipts, presence | `sendPresenceUpdate`, `readMessages` | [Presence and Read Receipts](#presence-and-read-receipts) |
+| Pin, archive, mute, star chats | `chatModify` | [Chat State](#chat-state) |
+| Use business labels and catalogs | label and catalog helpers | [Labels](#label), [Business and Catalogs](#business-and-catalog) |
+| Create call links, reject calls | `createCallLink`, `rejectCall` | [Calls](#calls) |
+| Call people and play audio | `makeVoipClient`, `voip.call` | [Making Voice Calls](#making-voice-calls) |
+| Play a song queue during a call | `playlist`, `enqueue`, `idle` | [Playing an Audio Queue](#playing-the-audio-queue) |
+| Send video or share your screen during a call | `video: true`, `screenShare: true` | [Video Calls](#video-calls), [Screen Sharing](#screen-sharing) |
+| Call an entire group at once | `voip.callGroup` | [Group Calls](#group-calls) |
+| Answer or reject incoming calls, hear the caller, speak live, run group calls | `attachCalls` | [Call Kit](#calls-call-kit) |
+| Change or read a profile photo | profile photo helper | [Profile Photos](#profile-photo) |
+| Schedule messages for later | scheduled messages | [Scheduled Messages](#scheduled-messages) |
+| Keep up with WhatsApp Web changes | `npm run wa:update` | [Updating the WhatsApp Web Version](#updating-the-whatsapp-web-version) |
+| Know when my number is having problems | account health signals | [Account Health Signals](#account-health-signals) |
+| Understand the difference between LID and PN jids | addressing helper | [LID / PN / JID Addressing](#lid-pn-jid-addressing) |
+| Know why `conversation` is empty | `normalizeMessageContent` | [All Message Types](#all-message-types) |
+| Fix what's broken | — | [Troubleshooting](#troubleshooting) |
 
 ---
 
-<a id="readme-section-02"></a>
-<a id="-kebutuhan"></a>
+<a id="requirements"></a>
 ## ⚙️ Requirements
 
 - Node.js **20 or newer** — that is what `package.json` declares and `preinstall` enforces, so lower versions are rejected during installation
@@ -147,8 +145,7 @@ node -v
 
 ---
 
-<a id="readme-section-03"></a>
-<a id="-pemasangan"></a>
+<a id="installation"></a>
 ## 📦 Installation
 
 Install from the rabbitxmd GitHub repository:
@@ -157,7 +154,7 @@ Install from the rabbitxmd GitHub repository:
 npm install github:rabbitxmd/baileys
 ```
 
-<a id="paket-yang-disarankan"></a>
+<a id="recommended-package"></a>
 ### Recommended package
 
 Install the GitHub repository under the requested compatibility import name:
@@ -173,7 +170,7 @@ Install the GitHub repository under the requested compatibility import name:
 
 This package is ESM-first. Use the `import` syntax, not `require()`.
 
-<a id="paket-media-opsional"></a>
+<a id="optional-media-packages"></a>
 ### Optional Media Packages
 
 The basic installation does not include image or video processing libraries. This makes it about 45 MB smaller, and leaves the choice of `sharp` builds up to you—they won't conflict with versions pinned by your project.
@@ -204,8 +201,7 @@ await hasOptionalMedia('fluent-ffmpeg')
 
 ---
 
-<a id="readme-section-04"></a>
-<a id="-impor"></a>
+<a id="import"></a>
 ## 📥 Import
 
 ```js
@@ -233,8 +229,7 @@ import makeWASocket, {
 
 ---
 
-<a id="readme-section-05"></a>
-<a id="-koneksi-dasar"></a>
+<a id="basic-connection"></a>
 ## 🚀 Basic Connection
 
 ```js
@@ -266,7 +261,7 @@ async function startSock() {
       if (shouldReconnect) {
         startSock()
       } else {
-        console.log('Sesi ter-logout')
+        console.log('Session logged out')
       }
     }
   })
@@ -277,7 +272,7 @@ async function startSock() {
 startSock()
 ```
 
-<a id="opsi-percobaan-ulang-dan-pairing"></a>
+<a id="retry-and-pairing-options"></a>
 ### Retry and pairing options
 
 In addition to the usual Baileys options, these control how the socket handles messages that cannot be decrypted, rejected sends, and pairing:
@@ -293,7 +288,7 @@ In addition to the usual Baileys options, these control how the socket handles m
 
 `maxRetryQueueSize` is a safety valve, not a throughput knob. Without this limit, a burst of messages that cannot be decrypted will queue endlessly and inflate the heap; anything above the limit is acked without being retried. Raising it will not save more messages — `retryRequestDelayMs` is what does that, at the cost of putting more pressure on the sender.
 
-<a id="opsi-socket"></a>
+<a id="socket-options"></a>
 ### Socket options
 
 Everything accepted by `makeWASocket`, along with its defaults:
@@ -333,8 +328,7 @@ Everything accepted by `makeWASocket`, along with its defaults:
 
 ---
 
-<a id="readme-section-06"></a>
-<a id="-penyimpanan-sesi"></a>
+<a id="session-storage"></a>
 ## 💾 Session Storage
 
 The auth state stores your credentials and Signal keys. Losing it means scanning the QR code again; leaking it means someone else can use your account. This package includes several storage options, all of which return the same `{ state, saveCreds }` form.
@@ -345,7 +339,7 @@ Whichever one you choose, connect `saveCreds` to the `creds.update` event — ot
 sock.ev.on('creds.update', saveCreds)
 ```
 
-<a id="multi-berkas-bawaan"></a>
+<a id="multi-file-built-in"></a>
 ### Multi-file (built-in)
 
 One folder, one file per key. Simple, dependency-free, and the right choice for one bot on one machine.
@@ -358,7 +352,7 @@ const { state, saveCreds } = await useMultiFileAuthState('./session')
 
 It writes many small files — a busy account generates thousands of pre-key files. That's normal; deleting them mid-session breaks the session.
 
-<a id="satu-berkas"></a>
+<a id="one-file"></a>
 ### One file
 
 Everything is in a single JSON file. Easier to back up or move between hosts, but it slows down as the key collection grows because the entire file is rewritten whenever there's a change.
@@ -472,7 +466,7 @@ The first argument must be a connected NekoDB instance; the collection defaults 
 const { state, saveCreds } = await useNekoDBAuth(db, 'my_sessions')
 ```
 
-<a id="menyimpan-kunci-signal-di-cache"></a>
+<a id="caching-signal-key-stores"></a>
 ### Caching Signal Key Stores
 
 Each key store reads keys from disk or a database for every decryption. Wrapping the key store with a cache eliminates that round trip:
@@ -495,7 +489,7 @@ const sock = makeWASocket({
 
 Suitable for any storage, and almost essential for file-based storage used by busy group bots.
 
-<a id="menyimpan-chat-dan-pesan"></a>
+<a id="storing-chats-and-messages"></a>
 ### Storing Chats and Messages
 
 Auth state stores keys, not conversations. For chats, contacts, and message history, install an in-memory store:
@@ -520,8 +514,7 @@ From that point, `store.chats`, `store.contacts`, `store.messages`, and `store.g
 
 ---
 
-<a id="readme-section-07"></a>
-<a id="-kode-pairing"></a>
+<a id="pairing-code"></a>
 ## 🔐 Pairing Code
 
 A pairing code can be requested after the socket is created.
@@ -531,7 +524,7 @@ const phoneNumber = '9181234567890'
 
 if (!state.creds.registered) {
   const code = await sock.requestPairingCode(phoneNumber)
-  console.log('Kode pairing:', code)
+  console.log('Pairing code:', code)
 }
 ```
 
@@ -543,7 +536,7 @@ await sock.requestPairingCode('081234567890')
 // country code followed by the national number, digits only
 ```
 
-<a id="permintaannya-dikonfirmasi-server"></a>
+<a id="the-request-is-confirmed-by-the-server"></a>
 ### The request is confirmed by the server
 
 `requestPairingCode` waits for a response from WhatsApp and only returns after the server registers its code. Rejections are thrown, not swallowed, so the code you receive is one the server actually knows:
@@ -551,7 +544,7 @@ await sock.requestPairingCode('081234567890')
 ```js
 try {
   const code = await sock.requestPairingCode(phoneNumber)
-  console.log('Kode pairing:', code)
+  console.log('Pairing code:', code)
 } catch (error) {
   console.log(error.message)   // e.g. rate-overlimit, not-allowed
   console.log(error.data)      // e.g. 429
@@ -560,7 +553,7 @@ try {
 
 The two most common rejections you'll encounter: `rate-overlimit` — too many attempts; wait before trying again — and the not-allowed variant, meaning phone-number linking is not enabled for that account.
 
-<a id="satu-kode-dalam-satu-waktu"></a>
+<a id="one-code-at-a-time"></a>
 ### One code at a time
 
 A pairing response can only be decrypted by the key that produced it, so a second request while the first is still pending will invalidate the first. That is rejected with `409`:
@@ -570,7 +563,7 @@ try {
   await sock.requestPairingCode(phoneNumber)
 } catch (error) {
   if (error.output?.statusCode === 409) {
-    console.log('masih menggantung, sisa detik:', error.data.secondsLeft)
+    console.log('still pending, seconds left:', error.data.secondsLeft)
   }
 }
 ```
@@ -584,7 +577,7 @@ const code = await sock.requestPairingCode(phoneNumber)
 
 The safeguard clears itself once the code expires. WhatsApp rotates pairing codes every 3 minutes; adjust it with `pairingCodeTimeoutMs` if you need a different window.
 
-<a id="kode-pairing-kustom"></a>
+<a id="custom-pairing-code"></a>
 ### Custom Pairing Code
 
 A custom pairing code must contain exactly **8 characters**.
@@ -598,7 +591,7 @@ const code = await sock.requestPairingCode(
 console.log(code)
 ```
 
-<a id="memeriksa-pairing-tanpa-menyentuh-bot-yang-jalan"></a>
+<a id="checking-pairing-without-touching-the-running-bot"></a>
 ### Checking pairing without touching the running bot
 
 `script/testpairing.js` runs a single pairing request in a disposable session directory, so credentials for an already-connected bot are never overwritten:
@@ -611,8 +604,7 @@ node script/testpairing.js 9181234567890 --check-only
 
 ---
 
-<a id="readme-section-08"></a>
-<a id="-menerima-pesan"></a>
+<a id="receiving-messages"></a>
 ## 📩 Receiving Messages
 
 ```js
@@ -647,8 +639,7 @@ sock.ev.on('messages.upsert', async ({ messages }) => {
 
 ---
 
-<a id="readme-section-09"></a>
-<a id="-event"></a>
+<a id="event"></a>
 ## 📡 Event
 
 Everything emitted by the socket goes through `sock.ev`. Subscribe to events individually, or all at once with `sock.ev.process`.
@@ -662,7 +653,7 @@ sock.ev.process(async (events) => {
 
 `process` gives you one object per flush, not one callback per event, so history synchronization bursts don’t overwhelm your handler.
 
-<a id="koneksi-dan-kredensial"></a>
+<a id="connection-and-credentials"></a>
 ### Connection and credentials
 
 | Event | Emitted when |
@@ -670,7 +661,7 @@ sock.ev.process(async (events) => {
 | `connection.update` | connection state, QR, pairing code, timelock reachout |
 | `creds.update` | credentials change — always connect this to `saveCreds` |
 
-<a id="pesan"></a>
+<a id="messages"></a>
 ### Messages
 
 | Event | Emitted when |
@@ -685,7 +676,7 @@ sock.ev.process(async (events) => {
 | `messaging-history.set` | a history sync batch arrives |
 | `messaging-history.status` | history sync progress |
 
-<a id="chat-dan-kontak"></a>
+<a id="chats-and-contacts"></a>
 ### Chats and contacts
 
 | Event | Emitted when |
@@ -699,7 +690,7 @@ sock.ev.process(async (events) => {
 | `labels.edit` / `labels.association` | business labels |
 | `lid-mapping.update` | a phone number is mapped to an LID |
 
-<a id="grup-dan-komunitas"></a>
+<a id="groups-and-communities"></a>
 ### Groups and communities
 
 | Event | Emitted when |
@@ -709,7 +700,7 @@ sock.ev.process(async (events) => {
 | `group.join-request` | someone requests to join |
 | `group.member-tag.update` | a member’s label changes |
 
-<a id="channel"></a>
+<a id="channels"></a>
 ### Channels
 
 | Event | Emitted when |
@@ -720,7 +711,7 @@ sock.ev.process(async (events) => {
 | `newsletter-participants.update` | an admin is promoted or demoted |
 | `newsletter-admin-profile.update` | an admin updates their channel profile |
 
-<a id="panggilan-dan-suara"></a>
+<a id="calls-and-voice"></a>
 ### Calls and voice
 
 | Event | Emitted when |
@@ -729,7 +720,7 @@ sock.ev.process(async (events) => {
 | `voice.transcription` | a voice message is transcribed |
 | `voice.command` | a transcription matches a trigger phrase |
 
-<a id="lain-lain"></a>
+<a id="miscellaneous"></a>
 ### Miscellaneous
 
 | Event | Emitted when |
@@ -741,7 +732,7 @@ sock.ev.process(async (events) => {
 
 ---
 
-<a id="readme-event-moderation"></a>
+<a id="event-reference-bot-address-checks-and-anti-link-moderation"></a>
 ## Event reference, bot-address checks, and anti-link moderation
 
 Listen with `sock.ev.on(eventName, handler)`. Event payloads differ by event and can contain protocol data, message keys, metadata, or arrays. The emitted event surface found in this source includes:
@@ -830,16 +821,8 @@ sock.ev.on('messages.upsert', async ({ messages, type }) => {
 For a real moderation rule, account for group admins, allowed domains, URL shorteners, Unicode/obfuscated links, link-bearing media and quoted/forwarded content. Verify the bot is an administrator before attempting moderation. Do not remove members or delete messages solely from an untested regular expression. `reportSpam()` is a separate server-side reporting helper; it is not a local anti-link detector and should only be used when appropriate.
 
 <a id="readme-section-10"></a>
-<a id="-pengalamatan-lid--pn--jid"></a>
-<a id="-pengalamatan-lid-pn-jid"></a>
 
-<a id="readme-section-10"></a>
-<a id="-pengalamatan-lid--pn--jid"></a>
-<a id="-pengalamatan-lid-pn-jid"></a>
-
-<a id="readme-section-10"></a>
-<a id="-pengalamatan-lid--pn--jid"></a>
-<a id="-pengalamatan-lid-pn-jid"></a>
+<a id="lid-pn-jid-addressing"></a>
 ## 🪪 LID / PN / JID Addressing
 
 New versions of the WhatsApp protocol can identify users with LID addresses, not just phone-number JIDs. Don't assume every incoming user identifier ends in `@s.whatsapp.net`.
@@ -883,11 +866,10 @@ console.log(decoded)
 
 ---
 
-<a id="readme-section-11"></a>
-<a id="-mengirim-pesan"></a>
+<a id="sending-messages"></a>
 ## 💬 Sending Messages
 
-<a id="teks"></a>
+<a id="text"></a>
 ### Text
 
 ```js
@@ -908,8 +890,7 @@ await sock.sendMessage(jid, {
 
 `viewOnce: true` and `viewOnceV2: true` wrap it in `viewOnceMessage` / `viewOnceMessageV2`; those are the wrappers used by media. The plain `conversation` field can't carry all this — it's just a string with nowhere to put its flags — so the text has to be sent as `extendedTextMessage`, and this fork always does that.
 
-<a id="mention-orang--grup"></a>
-<a id="mention-orang-grup"></a>
+<a id="mentions-people-groups"></a>
 ### Mentions (people & groups)
 
 **Person mentions** — put `@<number>` in the text and list the full JID in `mentions`:
@@ -939,7 +920,7 @@ Wire result: `text` becomes `Check out this group @120363XXXXXXXXXXXX@g.us`, and
 - `groupSubject` is the **displayed** label, not the one used for matching — the token in the text still uses the JID.
 - Can be combined with media (attached to `caption`) and with regular `mentions` in a single message.
 
-<a id="teruskan-dari-channel-forwardednewsletter"></a>
+<a id="forward-from-a-channel-forwardednewsletter"></a>
 ### Forward from a channel (forwardedNewsletter)
 
 Repost channel content with the label **"Forwarded from [Channel Name]"**. Set `contextInfo.forwardedNewsletterMessageInfo` and mark `isForwarded`:
@@ -960,7 +941,7 @@ await sock.sendMessage(jid, {
 - `contentType`: `0` = DEFAULT, `1` = CAROUSEL.
 - Works on both text and media (attached to the type of message being created).
 
-<a id="gambar"></a>
+<a id="images"></a>
 ### Images
 
 ```js
@@ -980,7 +961,7 @@ await sock.sendMessage(jid, {
 })
 ```
 
-<a id="dokumen"></a>
+<a id="documents"></a>
 ### Documents
 
 ```js
@@ -991,7 +972,7 @@ await sock.sendMessage(jid, {
 })
 ```
 
-<a id="lokasi"></a>
+<a id="location"></a>
 ### Location
 
 ```js
@@ -1018,7 +999,7 @@ await sock.sendMessage(jid, {
 })
 ```
 
-<a id="pengaturan-polling"></a>
+<a id="poll-settings"></a>
 #### Poll settings
 
 Every toggle WhatsApp displays in its own poll composer is available here. The option names don’t match the protobuf field names, so both are listed side by side:
@@ -1066,7 +1047,7 @@ Every toggle WhatsApp displays in its own poll composer is available here. The o
 
 `canAddOption` is deliberately left out of the example — add it only after you confirm the recipient supports it, because it is the most likely to turn the entire poll into an unsupported placeholder.
 
-Text and image options can be mixed in a single poll, exactly as the composer allows. An option that carries `image` turns the poll into a [photo poll](#polling-foto); once `canAddOption` is set, the recipient can expand it via [Adding Poll Options](#menambah-opsi-polling).
+Text and image options can be mixed in a single poll, exactly as the composer allows. An option that carries `image` turns the poll into a [photo poll](#photo-polling); once `canAddOption` is set, the recipient can expand it via [Adding Poll Options](#adding-poll-options).
 
 `endDate` accepts `Date`, not a timestamp — it is converted to epoch milliseconds when sent.
 
@@ -1083,8 +1064,7 @@ In other words, Web only accepts photo polls in channels, so a photo poll that l
 
 ---
 
-<a id="readme-section-12"></a>
-<a id="-external-ad-reply"></a>
+<a id="external-ad-reply"></a>
 ## 📰 External Ad Reply
 
 `externalAdReply` can be attached via `contextInfo` if you want a standard WhatsApp link-preview-style card.
@@ -1125,7 +1105,7 @@ await sock.sendMessage(jid, {
 
 `url` there fills `sourceUrl`, the link opened by the card. It is not an image, so it is no longer copied into `thumbnailUrl` or `mediaUrl` — these are separate keys that you set yourself if the image is fetched over the network. Give the card either an inline `thumbnail` buffer or `thumbnailUrl`; without either, the card is rendered without an image and a warning is logged.
 
-<a id="kenapa-kartunya-bisa-tidak-muncul-sama-sekali"></a>
+<a id="why-the-card-might-not-appear-at-all"></a>
 ### Why the card might not appear at all
 
 The field is still active — the current WhatsApp build still parses `externalAdReply` and still traverses it during validation. What changed is the receiver’s side. Both clients discard **the entire message**, not just the card, if it arrives in a consumer account. WA Web:
@@ -1146,9 +1126,9 @@ Read all three conditions:
 
 No payload content changes this. This isn’t about having the right `mediaType`, a valid thumbnail, or `showAdAttribution`; the message is dropped after decryption, before it’s rendered. If the card is carrying your message content, send that content in the message body too so the message remains useful on its own.
 
-The default for this prop in the `false` client table means it isn’t enabled everywhere — it’s turned on per account from the server. Verify first before assuming: send the same card to a WhatsApp Business number. If the Business copy shows the card and the consumer copy shows no message at all, this is the gate. If neither shows the card but both show the message, the card itself is malformed and [Rich Link Cards](#-kartu-rich-link) isn’t what you need — check the thumbnail first.
+The default for this prop in the `false` client table means it isn’t enabled everywhere — it’s turned on per account from the server. Verify first before assuming: send the same card to a WhatsApp Business number. If the Business copy shows the card and the consumer copy shows no message at all, this is the gate. If neither shows the card but both show the message, the card itself is malformed and [Rich Link Cards](#rich-link-card) isn’t what you need — check the thumbnail first.
 
-<a id="click-to-whatsapp-bentuk-yang-benar-benar-dikirim-saat-iklan-diklik"></a>
+<a id="click-to-whatsapp-the-exact-form-sent-when-an-ad-is-clicked"></a>
 ### Click-to-WhatsApp, the exact form sent when an ad is clicked
 
 The example above uses `externalAdReply` as decoration. Click-to-WhatsApp is the original use case this field was built for: someone taps an ad on Facebook or Instagram, WhatsApp opens to a thread with the advertiser, and the first message that person sends carries the ad it came from. Those are the additional keys left blank by the decorative card.
@@ -1169,7 +1149,7 @@ await sock.sendMessage(jid, {
       sourceApp: 'facebook',
       ctwaClid: 'AbQ1kZ8xR2mNpL7vT0yUwE',
       title: '50% off all menu items',
-      body: 'Berlaku sampai akhir bulan',
+      body: 'Valid until the end of the month',
       mediaType: proto.ContextInfo.ExternalAdReplyInfo.MediaType.IMAGE,
       thumbnailUrl: 'https://example.com/promo.jpg',
       renderLargerThumbnail: true,
@@ -1203,7 +1183,7 @@ Uses of each CTWA-specific key:
 
 `AdType.CTWA` has the value `0`, so protobuf does not write it to the wire and it reads back as `0` — that is its default value, not a missing field.
 
-<a id="kartu-dan-label-via-ad-itu-dua-hal-berbeda"></a>
+<a id="the-card-and-the-via-ad-label-are-two-different-things"></a>
 ### The card and the "via ad" label are two different things
 
 When received, the client folds `contextInfo` into `ctwaContext` in its message, and only some of the keys above survive that journey:
@@ -1240,7 +1220,7 @@ So a regular consumer account does draw it, as long as `sourceUrl` is set and `m
 
 The **"Message via ad" label** is a separate element, and it relies on `contextInfo.alwaysShowAdAttribution` (field **48**)—not `externalAdReply.showAdAttribution`, which is a different field and is never read by the label. One render path checks only the field; another goes through `shouldShowAdAttribution`, which adds `isSMB() || getABPropConfigValue("wa_ctwa_web_thread_ad_attribution_enabled")` (`2898`, default `false`) and immediately rejects forwarded messages.
 
-<a id="jangan-pernah-menyetel-alwaysshowadattribution-dari-bot"></a>
+<a id="never-set-alwaysshowadattribution-from-a-bot"></a>
 ### Never set `alwaysShowAdAttribution` from a bot
 
 Setting it sacrifices your entire message, without involving any props:
@@ -1265,8 +1245,7 @@ So the card half of the CTWA is ordinary and safe; its ad attribution half is in
 
 ---
 
-<a id="readme-section-13"></a>
-<a id="-kartu-rich-link"></a>
+<a id="rich-link-card"></a>
 ## 🖼️ Rich Link Card
 
 A card WhatsApp renders itself for a link. Its large image, title, and subtitle are the same as `externalAdReply`, but it is built from `extendedTextMessage`, the ordinary link preview all users send throughout the day — with no ad fields, so the emphasis above cannot affect it.
@@ -1341,14 +1320,12 @@ The `upload` function must be available for large cards, because its thumbnail i
 
 ---
 
-<a id="readme-section-14"></a>
-<a id="messagebuilder-terintegrasi"></a>
-<a id="-messagebuilder-terintegrasi"></a>
+<a id="integrated-messagebuilder"></a>
 ## 🧱 Integrated MessageBuilder
 
 MessageBuilder v4.7 is included directly in `@whiskeysockets/baileys`.
 
-<a id="satu-impor-seluruh-builder"></a>
+<a id="one-import-the-entire-builder"></a>
 ### One import, the entire builder
 
 The builder surface consists of 212 names spread across four modules, which is why a single bot can end up with an entire paragraph of imports just to render one card. `MB` (its full name: `MessageBuilder`) brings everything together — all five builder classes, all section and item factories, all enums, the native flow checker, signature helpers. Nothing else needs to be included in the import line:
@@ -1394,8 +1371,7 @@ import {
 
 ---
 
-<a id="readme-section-15"></a>
-<a id="-split-payment-dan-pengingat"></a>
+<a id="split-payment-and-reminders"></a>
 ## 💸 Split Payment and Reminders
 
 Both are represented on Android as their own bubbles. Amounts are human-scale numbers — the value on the wire is scaled by `offset` (default 1000), and passing a manually scaled number makes the charge a thousand times larger.
@@ -1438,8 +1414,7 @@ Read it back with `readSplitPayment(msg)` and `readPaymentReminder(msg)`, which 
 
 This is an ordinary message sent by your own account, appearing under your own name — it does not move money and is not a payment request acted upon by the network. Treat this split card as a note, because that is exactly what it is.
 
-<a id="readme-section-16"></a>
-<a id="-gaya-link-preview-di-status"></a>
+<a id="link-preview-status-style"></a>
 ## 📊 Link Preview Status Style
 
 `statusLinkPreviewMetadata` sits at the top of the message, beside its text, and tells you which link preview card status to draw:
@@ -1453,8 +1428,7 @@ await sock.sendMessage('status@broadcast', {
 
 The client does not publish any names for these values, so the numbers are passed through as-is here rather than inventing an enum — `statusLinkPreview: 1` alone produces the same result. Negative or non-integer styles are rejected.
 
-<a id="readme-section-17"></a>
-<a id="-membaca-social-link-preview"></a>
+<a id="reading-social-link-previews"></a>
 ## 🎬 Reading Social Link Previews
 
 When the Meta client itself sends a link preview for a reel or post, it attaches additional nodes next to the usual title and thumbnail: `linkPreviewMetadata` contains the post type, inline video, and its duration, along with `endCardTiles` and `videoContentUrl`. `readSocialPreview(msg)` pulls all of these back out, and returns `null` for messages that don't include any of them.
@@ -1474,15 +1448,13 @@ sock.ev.on('messages.upsert', ({ messages }) => {
 
 Here’s the evidence, so you don’t have to derive it again: in WA Web, the proto-to-model mapper for `extendedTextMessage` copies `matchedText`, `description`, `title`, `jpegThumbnail`, `previewType`, `doNotPlayInline`, `mediaKey`, `mediaKeyTimestamp`, `thumbnailDirectPath`, `thumbnailSha256`, and `thumbnailEncSha256` — nothing else. `linkPreviewMetadata`, `endCardTiles`, and `videoContentUrl` are discarded at that boundary before any component can read them, and direct read counts across the entire bundle agree: `matchedText` 66, `thumbnailDirectPath` 51, those three **0** each. In the app, `endCardTiles_` is absent from every dex, so the tile can’t even be decoded there.
 
-For a card that actually renders, with a large thumbnail and no link pasted into the message body, use [Rich Link Card](#-kartu-rich-link) or the `linkPreview` option on a plain text message.
+For a card that actually renders, with a large thumbnail and no link pasted into the message body, use [Rich Link Card](#rich-link-card) or the `linkPreview` option on a plain text message.
 
-<a id="readme-section-18"></a>
 <a id="button"></a>
 ## Button
 
 The `Button` builder is used for native-flow interactive messages.
 
-<a id="quick-reply--url--copy"></a>
 <a id="quick-reply-url-copy"></a>
 ### Quick Reply + URL + Copy
 
@@ -1500,7 +1472,7 @@ const message = new MB.Button(sock)
 await message.send(jid)
 ```
 
-<a id="button-dengan-gambar"></a>
+<a id="button-with-an-image"></a>
 ### Button with an Image
 
 ```js
@@ -1515,7 +1487,7 @@ const message = new MB.Button(sock)
 await message.send(jid)
 ```
 
-<a id="daftar-helper-button"></a>
+<a id="button-helper-list"></a>
 ### Button Helper List
 
 ```js
@@ -1552,8 +1524,6 @@ The builder also provides:
 
 ---
 
-<a id="readme-section-19"></a>
-<a id="selection--list"></a>
 <a id="selection-list"></a>
 ## Selection / List
 
@@ -1565,9 +1535,9 @@ const list = new MB.Button(sock)
   .setBody('Choose a menu.')
   .setFooter('rabbitxmd Baileys')
   .addSelection('Open Menu')
-  .makeSection('Menu Utama')
-  .makeRow('', 'Profil', 'Open profile menu', 'profile')
-  .makeRow('', 'Pengaturan', 'Open settings menu', 'settings')
+  .makeSection('Main Menu')
+  .makeRow('', 'Profile', 'Open profile menu', 'profile')
+  .makeRow('', 'Settings', 'Open settings menu', 'settings')
   .makeSection('More')
   .makeRow('', 'About', 'About this bot', 'about')
 
@@ -1575,9 +1545,9 @@ await list.send(jid)
 ```
 
 > [!IMPORTANT]
-> `single_select` is only rendered on **Android**. WhatsApp Web and iOS don't have its code — its name isn't in their native-flow list, so the message falls back to a plain text card and the list disappears. This isn't something that can be patched in the library. See [Native Flow Support](#dukungan-native-flow) for what is actually rendered everywhere.
+> `single_select` is only rendered on **Android**. WhatsApp Web and iOS don't have its code — its name isn't in their native-flow list, so the message falls back to a plain text card and the list disappears. This isn't something that can be patched in the library. See [Native Flow Support](#native-flow-support) for what is actually rendered everywhere.
 
-<a id="dukungan-native-flow"></a>
+<a id="native-flow-support"></a>
 ### Native Flow Support
 
 WhatsApp Web maintains a fixed list of native-flow button names. Anything outside that list is discarded and the message is downgraded to `phone_only_feature` — the text still gets through, but the button doesn't.
@@ -1608,7 +1578,6 @@ If you need one menu that works on all platforms, use up to 10 `addReply` button
 
 ---
 
-<a id="readme-section-20"></a>
 <a id="buttonv2"></a>
 ## ButtonV2
 
@@ -1631,7 +1600,6 @@ await message.send(jid)
 
 ---
 
-<a id="readme-section-21"></a>
 <a id="carousel"></a>
 ## Carousel
 
@@ -1642,13 +1610,13 @@ import { MB } from '@whiskeysockets/baileys'
 
 const card1 = await new MB.Button(sock)
   .setImage('https://example.com/card1.jpg')
-  .setBody('Kartu pertama')
+  .setBody('First card')
   .addReply('Choose', 'card_1')
   .toCard()
 
 const card2 = await new MB.Button(sock)
   .setImage('https://example.com/card2.jpg')
-  .setBody('Kartu kedua')
+  .setBody('Second card')
   .addUrl('Open', 'https://example.com')
   .toCard()
 
@@ -1665,7 +1633,6 @@ await carousel.send(jid)
 
 ---
 
-<a id="readme-section-22"></a>
 <a id="airich"></a>
 ## AIRich
 
@@ -1673,7 +1640,7 @@ await carousel.send(jid)
 
 It doesn't go through `sock.sendMessage`, and it can't. `send` relays its message and then immediately sends one `protocolMessage` edit for that message itself — the unified response is only rendered once that second stanza lands. That's two stanzas from one call, and not something `sendMessage` can return; it gives you one `WebMessageInfo` for one message. So rich responses are built on an instance and relayed by its own builder, and all the examples below start with `new MB.AIRich(sock)` and end with `await rich.send(jid)`.
 
-**`import { MB }` is the only import in this section**, including HTML mini app pages, A2UI, and all its readers — `MB.htmlSection(…)`, `MB.sendHtmlApp(…)`, `MB.a2uiText(…)`, `MB.decodeAIRich(…)`, `MB.TaskStatus.RUNNING`. See [One import, all builders](#satu-impor-seluruh-builder). The named export still works unchanged if you prefer it; both are the same function, not copies.
+**`import { MB }` is the only import in this section**, including HTML mini app pages, A2UI, and all its readers — `MB.htmlSection(…)`, `MB.sendHtmlApp(…)`, `MB.a2uiText(…)`, `MB.decodeAIRich(…)`, `MB.TaskStatus.RUNNING`. See [One import, all builders](#one-import-the-entire-builder). The named export still works unchanged if you prefer it; both are the same function, not copies.
 
 ```js
 import { MB } from '@whiskeysockets/baileys'
@@ -1687,8 +1654,7 @@ await rich.send(jid)
 
 A single `send` call sends two stanzas: the message, followed by an edit `protocolMessage` type 14 carrying the same content. The second one makes the card render without a download, so if it fails, `send` also throws — the error carries `relayedKey`, the key of the first stanza that was already sent, so you can retry `sendEdit` yourself. Previously, this failure was silently swallowed and `send` still returned the key as if everything were fine, even though only an empty message arrived.
 
-<a id="teks--kode--tabel"></a>
-<a id="teks-kode-tabel"></a>
+<a id="text-code-table"></a>
 ### Text + Code + Table
 
 ```js
@@ -1700,17 +1666,17 @@ const rich = new MB.AIRich(sock)
   .addText('Hello! This is a rich response.')
   .addCode('javascript', `console.log('Hello rabbitxmd')`)
   .addTable([
-    ['Fitur', 'Status'],
-    ['Button', 'Tersedia'],
-    ['Carousel', 'Tersedia'],
-    ['AIRich', 'Eksperimental']
+    ['Feature', 'Status'],
+    ['Button', 'Available'],
+    ['Carousel', 'Available'],
+    ['AIRich', 'Experimental']
   ])
-  .addSuggest(['Lihat menu', 'Help me', 'Tentang rabbitxmd'])
+  .addSuggest(['View menu', 'Help me', 'About rabbitxmd'])
 
 await rich.send(jid)
 ```
 
-<a id="kenapa-bisa-tidak-muncul-sama-sekali"></a>
+<a id="why-it-might-not-appear-at-all"></a>
 ### Why it might not appear at all
 
 AI Rich messages are sent wrapped in `botForwardedMessage`, exactly like original Meta AI forwards, and that's by design.
@@ -1727,7 +1693,7 @@ But that’s the WA **Web** table, while these messages are read on phones. The 
 
 Pass `forwardWrapper: false` to `build`, `send`, `buildEdit`, or `forwardRichResponse` if you’re targeting WA Web and know that the prop is enabled there.
 
-<a id="kenapa-cuma-judulnya-yang-muncul"></a>
+<a id="why-only-the-title-appears"></a>
 ### Why only the title appears
 
 The bubble appears, the title appears, but the body is empty. In the Android dex `2.26.37.1`, the conversation row selector (`LX/Dox;->A00`) has three paths for a rich response:
@@ -1790,12 +1756,12 @@ Other available AIRich helpers include:
 .addSubmessage(submessage)
 ```
 
-<a id="apa-yang-bisa-dicampur-dengan-apa"></a>
+<a id="what-can-be-mixed-with-what"></a>
 ### What Can Be Mixed With What
 
 Rich responses and interactive messages seem like they should be combinable, and the bot menu that pairs `nativeFlowMessage` with `bloksWidget` gives the impression that anything goes. Read the client, and everything neatly divides into one thing that cannot be mixed and two that can.
 
-<a id="kunci-konten-tingkat-atas-tidak-pernah-bisa-dicampur"></a>
+<a id="top-level-content-keys-can-never-be-mixed"></a>
 #### Top-level content keys can never be mixed
 
 `richResponseMessage` is field **97** of `Message`. `interactiveMessage` is **45**, `extendedTextMessage` is **6**, `conversation` is **1**. Protobuf is happy to encode two of them side by side, and both survive the trip — but each resolver selects exactly one, following field order, and the rest is just dead weight on the wire:
@@ -1808,7 +1774,7 @@ proto.Message.encode({ richResponseMessage, interactiveMessage }).finish()
 
 So there is no such thing as a “rich response with buttons.” Send two messages, or choose one format.
 
-<a id="di-dalam-interactivemessage-tiga-slot-ikut-dan-tiga-saling-berebut"></a>
+<a id="inside-interactivemessage-three-slots-are-involved-and-all-three-compete-with-each-other"></a>
 #### Inside `interactiveMessage`, three slots are involved, and all three compete with each other
 
 The client determines the interactive type by iterating through its own enum and taking the first field that exists:
@@ -1839,7 +1805,7 @@ isSupportedInteractiveMessageVersion(type, payload) {
 
 `messageVersion` **must** be in the winning slot, and its value must be `1` or less. Remove it and the message is unsupported before anything above runs — there is no version 9. The content key `nativeFlow` sets it for you.
 
-<a id="constraint-tombol-dan-kenapa-itu-menentukan-segalanya"></a>
+<a id="button-constraints-and-why-they-determine-everything"></a>
 #### Button constraints, and why they determine everything
 
 `nativeFlowMessage.name` is **not** what the client reads. The flow name is derived from the button, and only if the button passes the checks:
@@ -1885,7 +1851,7 @@ Three rules follow from that:
 2. **Maximum 10 buttons if the first is `quick_reply`, maximum 3 otherwise.**
 3. The next button whose name maps to a known flow must be one of the fifteen above. Unrecognized names pass this particular rule.
 
-**All of this is specific to WA Web.** `buttonsViolateButtonImprovementsConstraints` and `isValidNativeFlowName` do not appear anywhere in the Android APK — not in any dex. The app makes its own unsupported decision in `FMessageInteractiveFactory/isUnknownInteractiveMessage`, and the surrounding predicates (`interactiveMessageCase_`, plus one `buttons.size() == 1` test used only for payment flows) look at the oneof case and the first button's name. There is no count limit and no type-matching rule. So a message carrying `cta_url`, `cta_call`, `send_location`, `quick_reply`, and `single_select` all at once is indeed rendered on the phone — and that is also the only place where some of those names exist, as described in [Native Flow Support](#dukungan-native-flow).
+**All of this is specific to WA Web.** `buttonsViolateButtonImprovementsConstraints` and `isValidNativeFlowName` do not appear anywhere in the Android APK — not in any dex. The app makes its own unsupported decision in `FMessageInteractiveFactory/isUnknownInteractiveMessage`, and the surrounding predicates (`interactiveMessageCase_`, plus one `buttons.size() == 1` test used only for payment flows) look at the oneof case and the first button's name. There is no count limit and no type-matching rule. So a message carrying `cta_url`, `cta_call`, `send_location`, `quick_reply`, and `single_select` all at once is indeed rendered on the phone — and that is also the only place where some of those names exist, as described in [Native Flow Support](#native-flow-support).
 
 Violate one of its rules and the flow name reverts to `undefined`, and on the Web that becomes fatal one step later:
 
@@ -1971,7 +1937,7 @@ There is one way around all these checks, and that’s why menus with A2UI cards
 
 Keep `bloksWidget.fallback` byte-for-byte identical to `text`. The client hides the bubble text only when the widget is active **and** the two are identical (`if (S && k === msg.bloksWidget?.fallback) k = null`), so the same payload draws the widget where its prop is active and plain text where it isn’t, rather than showing the contents twice.
 
-<a id="di-dalam-richresponsemessage-semuanya-bisa-dicampur"></a>
+<a id="inside-richresponsemessage-everything-can-be-mixed"></a>
 #### Inside `richResponseMessage`, everything can be mixed
 
 This is where rich responses can really be composed. Four lists work together, and none compete with the others:
@@ -2000,7 +1966,7 @@ await rich.send(jid)
 
 It emits `FOABloksPrimitive`, one of the eighteen names that WA Web also draws — so unlike the `interactiveMessage.bloksWidget` path, this one isn't behind `im_bloks_widget_enable`.
 
-<a id="inline-entity-di-dalam-teks"></a>
+<a id="inline-entities-in-text"></a>
 ### Inline Entities in Text
 
 `addText` and `addTable` scan their strings for four markdown-like forms, then turn them into **inline entities** — parts that the client renders as links, quotes, and formulas within a single paragraph, rather than as separate sections.
@@ -2048,7 +2014,7 @@ const inline = info.sections.flatMap(s => s.view_model?.primitive?.inline_entiti
 console.log(inline.map(e => e.metadata.__typename))
 ```
 
-<a id="menyunting-pesan-yang-sudah-tampil"></a>
+<a id="editing-messages-that-have-already-been-displayed"></a>
 ### Editing Messages That Have Already Been Displayed
 
 Each call to `add*` accepts `id`, `insertAt`, and `replace`, so a message that has already been sent can keep changing instead of being sent again.
@@ -2058,7 +2024,7 @@ import { MB } from '@whiskeysockets/baileys'
 
 const rich = new MB.AIRich(sock)
   .setTitle('rabbitxmd AI')
-  .addText('Sedang dikerjakan…', { id: 'intro' })
+  .addText('In progress…', { id: 'intro' })
 
 await rich.send(jid)
 
@@ -2085,7 +2051,7 @@ rich.delete('pic')
 
 An incorrect target throws typed errors rather than failing silently — `ItemNotFoundError`, `DuplicateIdError`, `InvalidTargetError`, and `ContentValidationError` are all subclasses of `AIRichError` with the `code` field.
 
-<a id="mencampur-instance"></a>
+<a id="mixing-instances"></a>
 ### Mixing Instances
 
 `sections` and `items` expose what a builder holds, so content built in one instance can be dropped into another.
@@ -2100,7 +2066,7 @@ rich.addSection(MB.newLayout('HScroll', cards), { id: 'mixed' })
 await rich.sendEdit()
 ```
 
-<a id="membaca-pesan-yang-sudah-ada"></a>
+<a id="reading-existing-messages"></a>
 ### Reading Existing Messages
 
 `loadFrom` rebuilds a builder from a message you received, so incoming interactive messages can be edited and sent again.
@@ -2112,10 +2078,10 @@ const carousel = new MB.Carousel(sock).loadFrom(m.message)
 const buttonV2 = new MB.ButtonV2(sock).loadFrom(m.message)
 ```
 
-<a id="primitif-yang-belum-punya-helper"></a>
+<a id="primitives-without-helpers"></a>
 ### Primitives Without Helpers
 
-MessageBuilder covers 11 of the primitives drawn directly by WA Web. The rest are exposed here as regular section builders that you can drop into `addSection`; the broader Meta AI catalog is available in [The Rest of the Meta AI Catalog](#sisa-katalog-meta-ai).
+MessageBuilder covers 11 of the primitives drawn directly by WA Web. The rest are exposed here as regular section builders that you can drop into `addSection`; the broader Meta AI catalog is available in [The Rest of the Meta AI Catalog](#remaining-meta-ai-catalog).
 
 ```js
 import { MB } from '@whiskeysockets/baileys'
@@ -2146,9 +2112,9 @@ await rich.send(jid)
 | `thinkingSection` | `GenAIBotThinkingStatusPrimitive` | `title`, `icon`, `is_in_progress`, `meta_search_apps`, `thought_duration_sec` |
 | `progressSection` | `GenAIBotProgressStatusPrimitive` | same fields as thinking |
 
-`FOABloksPrimitive` does have a factory: `bloksSection`. Its primitive carries a single Bloks screen (`type: "im_a2ui"`), with its components included in `data` rather than fetched by the client from Meta’s server — and this is the wrapper used by the official WhatsApp Web A2UI fixture. See [A2UI Cards](#kartu-a2ui). `GenAIMetaSubsQuotaUpsellPrimitive` was previously excluded for the same reason, and that was also a mistake: its parser reads the entire card from the wire — it now has a factory; see [Subscription Offer Cards](#kartu-penawaran-langganan).
+`FOABloksPrimitive` does have a factory: `bloksSection`. Its primitive carries a single Bloks screen (`type: "im_a2ui"`), with its components included in `data` rather than fetched by the client from Meta’s server — and this is the wrapper used by the official WhatsApp Web A2UI fixture. See [A2UI Cards](#a2ui-cards). `GenAIMetaSubsQuotaUpsellPrimitive` was previously excluded for the same reason, and that was also a mistake: its parser reads the entire card from the wire — it now has a factory; see [Subscription Offer Cards](#subscription-offer-card).
 
-<a id="sisa-katalog-meta-ai"></a>
+<a id="remaining-meta-ai-catalog"></a>
 ### Remaining Meta AI Catalog
 
 `AIRichMessage` are the forms sent by Meta AI itself, and the bot reaches them by forwarding one of them. So its catalog is much larger than what the section above covers: the WhatsApp client parses around forty primitives, and `AI_RICH_PRIMITIVES` now lists them all, with `AI_RICH_ITEMS` for item nodes carried by a layout.
@@ -2160,18 +2126,18 @@ await MB.sendAIRichMessage(sock, jid, {
     text: 'Hello from AIRichMessage',
     submessages: [
         MB.AIRichMessage.inlineImage({ previewUrl: 'https://x/y.jpg', highResUrl: 'https://x/y-hi.jpg' }),
-        MB.AIRichMessage.table({ rows: [{ items: ['Harga', '10'], isHeading: true }] })
+        MB.AIRichMessage.table({ rows: [{ items: ['Price', '10'], isHeading: true }] })
     ]
 })
 ```
 
 `AIRichMessage.text`, `inlineImage`, `table`, and `contentItems` are submessage factories; `AIRichMessage.textSection` and `nativeFlowSection` are section factories. `AIRichMessage.submessage(kind, payload)` selects a factory based on `AI_RICH_SUBMESSAGE_KINDS` (`text`, `inline_image`, `table`, `content_items`). The forwarding context installed by `AIRich.build` now includes `botMessageSharingInfo` with `botEntryPointOrigin: 31` (`META_AI_FORWARD`) and the same `forwardScore` as `forwardingScore`, exactly the two fields populated by the official generator; both can be disabled via the `messageSharing`/`forwarded` options. `AIRich.addSubmessage` can also now be used without a section, so a submessage can be attached to a message whose section is empty.
 
-The A2UI rendering warning still applies to any form: see [A2UI Cards](#kartu-a2ui).
+The A2UI rendering warning still applies to any form: see [A2UI Cards](#a2ui-cards).
 
 One note to know before you build a card around one of them: the full catalog is rendered in the WhatsApp app, where your recipients are. WA Web desktop is lagging behind—it has a renderer for eighteen names and maps the rest to empty nodes. The message still arrives either way, and the other sections are still rendered, so desktop viewers see a gap, not a failure.
 
-<a id="bagian-yang-juga-tergambar-di-desktop"></a>
+<a id="also-rendered-on-desktop"></a>
 #### Also rendered on desktop
 
 `AI_RICH_PRIMITIVES_WEB_RENDERED` is the catalog section that WA Web can also render, so cards built only from these names look the same in the app and in the browser. The list is read from `getPlainTextFromUnifiedResponse`, the only module that enumerates every primitive known to the Web client, plus `WAWebUnifiedResponseUtils` for two more names. As of revision `1047301412`, there are eighteen primitives, plus three layouts:
@@ -2189,9 +2155,9 @@ The remaining `AI_RICH_PRIMITIVES` — maps, video, reminders, sports, search-pl
 
 Two odd names sit in the middle: `GenAIFollowUpSuggestionPillPrimitive` and `GenAITaskPrimitive` have parsers only in `cometComposedTextV2GenAiUxPrimitiveParser`, Facebook’s Comet renderer, and in no `WAWeb*` module — but both names are in the Android dex, so that app is where to test them. On desktop, both land on empty nodes, like everything outside the table above.
 
-Inline entities are the only place where an unknown name becomes fatal instead of being ignored — see the warning in [Inline Entities in Text](#inline-entity-di-dalam-teks). `AI_RICH_INLINE_ENTITIES` remains closed at four for that reason.
+Inline entities are the only place where an unknown name becomes fatal instead of being ignored — see the warning in [Inline Entities in Text](#inline-entities-in-text). `AI_RICH_INLINE_ENTITIES` remains closed at four for that reason.
 
-<a id="sub-node-di-dalam-primitifnya"></a>
+<a id="sub-nodes-inside-primitives"></a>
 #### Sub-nodes inside primitives
 
 Because Meta AI messages are **forwarded** from Meta AI rather than built locally, what matters isn’t whether a name is rendered, but whether the decoder recognizes it. The three lists above only mention section-level nodes. Under each primitive are still nested objects with their own `__typename` — table rows, team icons, a place’s opening hours — and `AI_RICH_NODES` lists **50** of them.
@@ -2268,7 +2234,7 @@ rich.addSection(MB.actionListSection([
 ]))
 
 rich.addSection(MB.searchPlannerSection({
-  queryUrl: 'https://search.example.com?q=cuaca',
+  queryUrl: 'https://search.example.com?q=weather',
   steps: [
     MB.plannerStep({ title: 'Search for weather', status: MB.SearchPlannerStepStatus.COMPLETED }),
     MB.plannerStep({ title: 'Summarize the results', status: MB.SearchPlannerStepStatus.IN_PROGRESS })
@@ -2301,7 +2267,7 @@ await rich.send(jid)
 | `accountLinkingSection` / `accountLinkingApp` | `GenAI3PAccountLinkingUpsellPrimitive` | `integration_type`, `integration_status`, `cta_url`, `bottomsheet.apps` |
 | `calendarWidgetSection` / `calendarEvent` | `GenAI3PExtWidgetPrimitive` | `header`, `sections` containing dates and events, `ctas`, `toast` |
 
-<a id="peta-digambar-dari-submessage-bukan-dari-section"></a>
+<a id="the-map-is-drawn-from-a-submessage-not-a-section"></a>
 #### The map is drawn from a submessage, not a section
 
 `GenAIMapPrimitive` is the map node belonging to Meta AI’s own application. The WhatsApp client reads the map from an entirely different place: from the protobuf submessage list, as `AIRichResponseSubMessageType.AI_RICH_RESPONSE_MAP` (7) carrying `mapMetadata`. The standalone section does arrive, but it draws nothing.
@@ -2337,7 +2303,7 @@ rich.addSection(MB.mediaGridSection([
 ]))
 
 rich.addSection(MB.contextualSourcesSection([
-  { url: 'https://example.com/a', title: 'Sumber A', favicon: 'https://example.com/a.ico' }
+  { url: 'https://example.com/a', title: 'Source A', favicon: 'https://example.com/a.ico' }
 ]))
 
 await rich.send(jid)
@@ -2347,7 +2313,7 @@ await rich.send(jid)
 
 Two layouts join the eight already supported: `multipleResponseSection(responses, { layoutType })` builds `GenAIMultipleResponseLayoutViewModel`, and `bloomCardSection(primitives)` builds `GenAIIGSuggestedBloomCardLayoutViewModel`. `addonActionSection(primitives, { actionType, alignment })` fills the `addon_action_alignment` field, which the previous addon helper did not set.
 
-<a id="kenapa-addonactionsection-bisa-bikin-whatsapp-force-close"></a>
+<a id="why-addonactionsection-can-force-close-whatsapp"></a>
 ##### Why `addonActionSection` can force-close WhatsApp
 
 `AddonAction` is not a regular content section; it is an interactive button overlay (copy to clipboard, send to chat, follow-up prompt). In the `2.26.37.1` dex, each item is built as `MetaAiOverlayButton` (`LX/3z3->A0x`), which requires a label or icon; otherwise, the client logs `Button has no label or icon.` and drops the button. If the overlay ends up empty, the group rendering path accesses a missing button, and the receiving app force-closes.
@@ -2356,7 +2322,7 @@ Two layouts join the eight already supported: `multipleResponseSection(responses
 
 `AddonAction` that actually appears is Meta AI’s own, attached to the artifact/embedded screen it created. To send it, forward the original AIRich message from the Meta AI bot via `forwardRichResponse`, rather than synthesizing it from general-purpose primitives.
 
-<a id="kartu-penawaran-langganan"></a>
+<a id="subscription-offer-card"></a>
 #### Subscription offer card
 
 `quotaUpsellSection` builds `GenAIMetaSubsQuotaUpsellPrimitive`, the card Meta uses to offer a subscription when the quota runs out. Its field names are read directly from `cometComposedTextV2GenAiMetaSubsQuotaUpsellPrimitiveParser` in the WA Web bundle, so this is one of the few primitives whose shape is verified all the way down to its buttons:
@@ -2370,7 +2336,7 @@ rich.addSection(MB.quotaUpsellSection({
   title: 'Meta AI Plus',
   body: 'You\'ve run out of image quota',
   bodyLine1: 'Upgrade for 100 more images',
-  bodyLine2: 'Batal kapan saja',
+  bodyLine2: 'Cancel anytime',
   meterUsageType: 'META_AI_IMAGINE',
   benefitType: 'IMAGINE_QUOTA',
   buttons: [MB.quotaUpsellButton({ label: 'Upgrade', action: 'UPGRADE', deeplink: 'https://meta.ai/plus' })]
@@ -2389,12 +2355,12 @@ await rich.send(jid)
 
 One parser gotcha: the entire card is discarded if `meter_usage_type` has the value `META_AI_THINK_HARD` or `benefit_type` contains `THINK_HARD`. Its value is exported as `QuotaUpsellMeterUsageType` so it won't be used accidentally. An empty button list isn't sent as `[]` — the field is omitted entirely.
 
-<a id="genaiuxprimitive-itu-interface-bukan-primitif"></a>
+<a id="genaiuxprimitive-is-an-interface-not-a-primitive"></a>
 #### `GenAIUXPrimitive` is an interface, not a primitive
 
 Its name appears in the dex as `GenAIUXPrimitiveImpl.kt` and was once also registered in `AI_RICH_PRIMITIVES`. That was wrong. `cometComposedTextV2GenAiUxPrimitiveParser` is a dispatcher that enumerates every concrete name, and the layout parser — `CometComposedTextV2GenAISingleLayoutViewModelParser.react` for `view_model.primitive`, `...GenAIGridLayoutViewModelParser.react` for `view_model.primitives` — calls that dispatcher for each of its contents. So `GenAIUXPrimitive` is the interface type of that field, not a `__typename` that ever appeared on the wire; sending it lands in `buildUnsupportedURTypeNode`. It now sits on its own in `AI_RICH_PRIMITIVE_INTERFACE`, and `AI_RICH_PRIMITIVES` is down to **48** names that can actually be sent.
 
-<a id="dua-primitif-yang-bentuknya-belum-terbaca"></a>
+<a id="two-primitives-whose-shapes-are-still-unreadable"></a>
 #### Two primitives whose shapes are still unreadable
 
 `AI_RICH_PRIMITIVES_WITHOUT_SCHEMA` mentions `GenAIClippyWidgetPrimitive` and `GenAIClippyFollowUpPrimitive`. Both are real — the dex contains `<name>Impl.kt` for each — but their field names cannot be read from anywhere. The WA Web bundle does not include their typenames at all, and no code references their name strings in the dex, so there are no field reads to follow. The only verified piece is the `ClippyArtifactType` enum (`MINI_APP`, `STATIC_HTML`).
@@ -2420,7 +2386,7 @@ The enums for everything above come with the builder: `MapQueryStatus`, `PlaceDe
 
 `FooterActionType` also gets `COPY_LINK`, `REMIX_MEDIA`, and `USE_TEMPLATE`.
 
-<a id="meneruskan-jawaban-meta-ai-yang-asli"></a>
+<a id="forwarding-the-original-meta-ai-reply"></a>
 ### Forwarding the Original Meta AI Reply
 
 Everything above builds a rich response from scratch. There is a second path that behaves differently in one important way: relaying a message that actually came from Meta AI.
@@ -2463,7 +2429,7 @@ So: relay or load and resend if you want the proof to survive, and treat `AIRich
 
 Certificate revocation is not checked. The client fetches the CRL from Meta and treats an unavailable or expired list as revoked; `verifyRichResponseSignature` skips that step, so `passed` here means the chain and signature are good, not that the certificate is still valid.
 
-<a id="yang-tidak-bisa-dimiliki-respons-bikinan-sendiri"></a>
+<a id="what-a-fabricated-response-cannot-have"></a>
 #### What a fabricated response cannot have
 
 A signature over content that Meta did not produce is not something a bot can print — it requires a leaf certificate issued under that root. `AIRich` fills `verificationMetadata` with placeholder bytes so the field exists and has the right shape; `verifyRichResponseSignature` on your own output returns `failed`, and that is correct.
@@ -2477,7 +2443,7 @@ Whether this hurts you depends on server-side switches you cannot see:
 
 All four are configured per account by the server. A response can be structurally perfect and still be sent as a fallback bubble, with no way for the sender to know.
 
-<a id="membaca-balik-pesan-rich"></a>
+<a id="reading-rich-messages-back"></a>
 ### Reading Rich Messages Back
 
 Rich AI, A2UI, or Bloks messages arrive empty in the places bots normally look — `conversation` is empty, `extendedTextMessage` is absent, and `getContentType` only reports the wrapper (`botForwardedMessage` or `interactiveMessage`). `readRichMessage` normalizes them all into a single form.
@@ -2509,7 +2475,7 @@ It returns `null` for anything that isn't one of them, so it's safe to call on e
 
 It opens view-once and other wrappers first, so a card inside `viewOnceMessageV2` is read the same as one without a wrapper.
 
-<a id="kartu-a2ui"></a>
+<a id="a2ui-cards"></a>
 ### A2UI cards
 
 `interactiveMessage.bloksWidget` with `type: "im_a2ui"` is intended to produce a client-rendered card from the declarative spec carried by the message. Its components are included in `data` — but see the warning below: rendering is still handled by Meta's app `im_a2ui` Bloks, and there is a client-side gate that ordinary senders cannot bypass.
@@ -2645,7 +2611,7 @@ The default remains `GenAIaeacdsnwHtmlPrimitive` because that is the name observ
 | Web / Desktop | the section arrives empty; `label` still appears |
 | iOS | not tested |
 
-The WebView where it is rendered is offline and has no storage — read [what it actually provides](#apa-yang-sebenarnya-disediakan-webview) before designing around it.
+The WebView where it is rendered is offline and has no storage — read [what it actually provides](#what-the-webview-actually-provides) before designing around it.
 
 <a id="sendhtmlapp"></a>
 #### sendHtmlApp
@@ -2734,7 +2700,7 @@ MB.htmlSection(html, { trustedSources?, height? }) => section
 
 It throws a `TypeError` if `html` is empty or not a string, or if `trustedSources` is not an array, so malformed cards fail at build time instead of arriving empty.
 
-<a id="apa-yang-sebenarnya-disediakan-webview"></a>
+<a id="what-the-webview-actually-provides"></a>
 #### What the WebView Actually Provides
 
 Measured on an Android device, not guessed. The page is injected into an empty frame, so it runs on an opaque origin:
@@ -2782,7 +2748,7 @@ So a mini app here **brings everything it needs and remembers nothing on its own
 
 What does work: `canvas` 2D, WebGL and WebGL2, `OffscreenCanvas`, WebAssembly, Web Audio, `requestAnimationFrame`, and video or audio decoded from `data:` URIs.
 
-<a id="menulis-html-yang-berperilaku-benar-di-webview"></a>
+<a id="writing-html-that-behaves-correctly-in-webview"></a>
 #### Writing HTML That Behaves Correctly in WebView
 
 The page runs inside a bubble in a scrollable chat list, not in its own tab. Five things that are harmless in a browser become dangerous here.
@@ -2864,7 +2830,7 @@ document.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventD
 
 **One escaping trap.** If you build its HTML as a JavaScript string literal, `"\d"` becomes `d` and `"\s"` becomes `s` before the page sees it — a regex like `/dino_best=(\d+)/` silently turns into a regex that matches a literal `d` character and never runs. Write `\\d` and `\\s`, or read the document from a file as in the first example and avoid the problem altogether.
 
-<a id="membaca-balik-mini-app"></a>
+<a id="reading-back-the-mini-app"></a>
 #### Reading Back the Mini App
 
 `decodeAIRich` handles this primitive like the others — there’s no whitelist to update:
@@ -2887,7 +2853,7 @@ import { MB } from '@whiskeysockets/baileys'
 
 `AI_RICH_LAYOUTS` lists all eight accepted layout names — `MB.newLayout`, `Single`, `HScroll`, and `ActionRow`, used by MessageBuilder; `VStack`, `Grid`, `FlexibleCountGrid`, `RichListItem`, and `AddonAction` are also available.
 
-<a id="layar-tertanam"></a>
+<a id="embedded-screens"></a>
 ### Embedded Screens
 
 An embedded screen is **a second surface carried by the same message**. Its chat bubble stays small — one line of text, one preview card — and tapping it opens a full sheet with its own sections, or several tabs containing sections. That’s how one message can be both a short answer and a full mini app.
@@ -2897,7 +2863,7 @@ Two things to know before building one:
 - **WhatsApp Web doesn’t render it.** Its parser encounters the field and gives up, logging `CometComposedTextV2UnsupportedURType typename="embedded_screens"`. This is an Android and iOS surface. Test it on a phone.
 - **Tabs are nested inside `content`, not beside it.** The screen holds `content[]`; each entry is a section (with its `view_model`) or a tab container (with its `tabs`). Reversing this is the most common reason a screen opens blank.
 
-<a id="contoh-lengkap"></a>
+<a id="complete-example"></a>
 #### Complete example
 
 ```js
@@ -2940,7 +2906,7 @@ rich.addEmbeddedScreen(MB.embeddedScreen({
 
 You can provide both. The tab container is added **after** any regular `content` you provide, so the flat section is drawn first and the tab strip below it.
 
-<a id="apa-yang-benar-benar-dikirim"></a>
+<a id="what-is-actually-sent"></a>
 #### What is actually sent
 
 `MB.send` encodes all of this in base64 into `botForwardedMessage.message.richResponseMessage.unifiedResponse.data`. The example above produces:
@@ -2993,7 +2959,7 @@ You can provide both. The tab container is added **after** any regular `content`
 
 Read the nesting from the outside in: **screen → `content[]` → `tabs[]` → `sections[]` → `view_model` → `primitive`**. Every level except the tab and the screen itself carries `__typename`, and the builder fills them all.
 
-<a id="hal-yang-sama-tanpa-builder"></a>
+<a id="the-same-thing-without-a-builder"></a>
 #### The same thing without a builder
 
 If you prefer to assemble the payload by hand — or are moving one you received from another bot — here is the equivalent `relayMessage` call. There’s no magic here; this is exactly what `AIRich` produces:
@@ -3073,7 +3039,7 @@ await sock.relayMessage(m.chat, {
 
 The builder is still worth using — it generates its id, drops empty fields instead of sending `null`, and keeps the typename in one place — but the payload is ordinary JSON, and nothing stops you from writing it yourself.
 
-<a id="typename-nya"></a>
+<a id="the-typenames"></a>
 #### The typenames
 
 | Constant | Value | Where it goes |
@@ -3103,7 +3069,7 @@ MB.embeddedScreen({ tabs: [tab], tabsTypename: 'FOAIDButtonSheets' })
 
 That last line matters. As with `htmlSection`, **Android does not compare `__typename`** — Pando reinterprets its tree nodes based on field shapes, so payloads in the wild carry various container names and still render. `tabsTypename` is there so you can match whatever a build expects, rather than being locked to a single string.
 
-<a id="opsi"></a>
+<a id="options"></a>
 #### Options
 
 `embeddedScreen({ … })`:
@@ -3137,7 +3103,7 @@ Anything left as `undefined` is discarded, never sent as `null`. Passing somethi
 
 `EMBEDDED_SCREEN_PRESENTATION` (`HALF_HEIGHT`, `FULL_HEIGHT`) are also exported. Both values and the `overwrite_first_screen_presentation` field exist in the Android client, but which object carries that field can’t be determined from the client alone, so the builder doesn’t set it — add it yourself if you know where a build expects it.
 
-<a id="membaca-balik-layar-tertanam"></a>
+<a id="reading-embedded-screens"></a>
 #### Reading embedded screens
 
 ```js
@@ -3161,7 +3127,7 @@ const html = MB.readEmbeddedSections(info.embeddedScreens[0])
 
 `readRichMessage(m).html` also collects the HTML inside an embedded screen, so pages sent via tabs are no longer invisible to it. `readEmbeddedTabs` reads both forms — the nested one under `content`, and the older flat `tabs` at the screen level — so payloads from other bots can be read either way.
 
-<a id="kalau-sheet-nya-terbuka-kosong"></a>
+<a id="if-the-sheet-opens-blank"></a>
 #### If the sheet opens blank
 
 | Symptom | Cause |
@@ -3171,7 +3137,7 @@ const html = MB.readEmbeddedSections(info.embeddedScreens[0])
 | The tab strip appears, but the page is blank | A section is missing its `view_model`, or its primitive is missing `payload`. Log `readEmbeddedSections(screen)` and inspect its shape. |
 | Text renders, but HTML doesn’t | The viewer is on desktop WA Web, which has no renderer for HTML sections. See [Mini App HTML](#mini-app-html) for the primitive and its `trusted_sources`. |
 
-<a id="memeriksa-pesan-ai-rich-yang-diterima"></a>
+<a id="inspecting-received-rich-ai-messages"></a>
 ### Inspecting Received Rich AI Messages
 
 `decodeAIRich` decodes the base64 `unifiedResponse` so you can see exactly which primitive a message uses — useful for replicating something sent by another bot.
@@ -3190,8 +3156,7 @@ console.log(info.sections)
 
 ---
 
-<a id="readme-section-23"></a>
-<a id="-pesan-album"></a>
+<a id="album-messages"></a>
 ## 🖼️ Album Messages
 
 Send multiple images or videos as a single album.
@@ -3224,8 +3189,7 @@ An album needs at least two image/video media items.
 
 ---
 
-<a id="readme-section-24"></a>
-<a id="-foto-video-berpasangan-imgvid"></a>
+<a id="paired-photo-video-imgvid"></a>
 ## 🎞️ Paired Photo + Video (imgvid)
 
 Send one photo as the parent, then one video as a child linked to that photo, similar to a motion photo. Just provide `image` and `video` together in one `sendMessage`:
@@ -3246,8 +3210,7 @@ This path is only active when both `image` and `video` are present and `jid` is 
 
 ---
 
-<a id="readme-section-25"></a>
-<a id="-status"></a>
+<a id="status"></a>
 ## 📸 Status
 
 Status is sent to the special jid `status@broadcast`, and the recipients are the people you list in `statusJidList`. That list is the entire audience mechanism — there are no separate privacy settings that can be changed from here.
@@ -3260,7 +3223,7 @@ await sock.sendMessage('status@broadcast', {
 })
 ```
 
-<a id="latar-warna-teks-dan-font"></a>
+<a id="background-text-color-and-font"></a>
 ### Background, Text Color, and Font
 
 The **text** status is `extendedTextMessage` with three styling fields, and all three are options in the third argument, not part of its content:
@@ -3282,7 +3245,7 @@ await sock.sendMessage('status@broadcast', { text: 'Hello everyone' }, {
 | `textColor` | `textArgb` | 7, `FIXED32` |
 | `font` | `font` | 9, enum |
 
-<a id="warna"></a>
+<a id="colors"></a>
 #### Colors
 
 Both colors accept the same formats:
@@ -3337,7 +3300,7 @@ await sock.sendMessage('status@broadcast', {
 > [!NOTE]
 > The font is bundled in the Android APK, in `assets/fonts/`. The WhatsApp Web bundle parses the field and validates all eight values, but **has no font-family mapping for any of them** — so the status you style will appear styled on phones and plain on the Web. That's the client, not the message.
 
-<a id="status-gambar-video-dan-suara"></a>
+<a id="image-video-and-audio-statuses"></a>
 ### Image, Video and Audio Statuses
 
 Media statuses are ordinary media messages sent to `status@broadcast`:
@@ -3367,7 +3330,7 @@ await sock.sendMessage('status@broadcast', {
 })
 ```
 
-<a id="stiker-status"></a>
+<a id="status-stickers"></a>
 ### Status Stickers
 
 Image or video statuses can include tappable stickers — a place, a channel, a link, a song. They are attached to the media message as `interactiveAnnotations`, and each is positioned by a rectangle specified as a **fraction of the media**, not in pixels: the client multiplies each coordinate by the width and height of the rendered image.
@@ -3393,7 +3356,7 @@ await sock.sendMessage('status@broadcast', {
     }),
     linkSticker({
       url: 'https://example.com/blog',
-      title: 'Baca ceritanya',
+      title: 'Read the story',
       linkType: StatusLinkType.RASTERIZED_LINK_FULL_URL,
       area: { x: 0.1, y: 0.06, width: 0.8, height: 0.09 }
     })
@@ -3428,7 +3391,7 @@ for (const sticker of readStickers(msg.message)) {
 
 `readStickers` returns `[]` for anything without annotation, so it is safe to use in any message.
 
-<a id="mengirim-lagu"></a>
+<a id="sending-a-song"></a>
 #### Sending a Song
 
 A regular audio message with cover art, title, and artist in `externalAdReply`. Nothing here depends on Meta’s music catalog, so it renders for any file you have:
@@ -3465,11 +3428,11 @@ await sock.sendMessage(jid, {
 
 Set the mimetype yourself if you do that. Voice messages are opus in an ogg container, by default here `audio/mpeg`, and nothing in this library transcodes — handing mp3 to `ptt: true` gives you a log warning and a bubble that may not play. The waveform is still computed for you if ffmpeg is available.
 
-The card here is `externalAdReply`, so it carries the risk of sending that field: a consumer recipient whose account has the emphasis prop active will discard the entire audio message, not just its artwork. See [External Ad Reply](#-external-ad-reply) for the exact requirements, and [Rich Link Card](#-kartu-rich-link) for a cover that renders without involving the ad field — as its own message beside the audio, since the preview belongs to the text and the audio bubble has nowhere to put it.
+The card here is `externalAdReply`, so it carries the risk of sending that field: a consumer recipient whose account has the emphasis prop active will discard the entire audio message, not just its artwork. See [External Ad Reply](#external-ad-reply) for the exact requirements, and [Rich Link Card](#rich-link-card) for a cover that renders without involving the ad field — as its own message beside the audio, since the preview belongs to the text and the audio bubble has nowhere to put it.
 
 Read incoming music with `readMusicMessage(msg.message)`, which returns `null` for anything that isn't that.
 
-<a id="status-grup"></a>
+<a id="group-status"></a>
 ### Group Status
 
 Group status is the same message with `groupStatus: true` on it. It wraps the finished message inside `groupStatusMessageV2` and sets `contextInfo.isGroupStatus`, and that's what makes the relay layer attach the `<meta is_group_status="true">` node clients look for:
@@ -3516,7 +3479,7 @@ await sock.sendMessage(groupJid, {
 }
 ```
 
-<a id="font-apa-saja-yang-bisa-dipakai-status-grup"></a>
+<a id="which-fonts-can-group-status-use"></a>
 #### Which fonts can group status use
 
 The same eight as regular status, because underneath they use the same `extendedTextMessage` — the wrapper is added afterward and does not change anything about the styling. There are no group-specific typefaces and nothing extra to unlock.
@@ -3532,7 +3495,7 @@ The same eight as regular status, because underneath they use the same `extended
 | `EXO2_EXTRABOLD` | 9 | geometric sans at its heaviest weight |
 | `COURIERPRIME_BOLD` | 10 | monospace typewriter |
 
-Three things work the same way as in [Backgrounds, Text Colors and Fonts](#latar-warna-teks-dan-font), where each typeface is described in full:
+Three things work the same way as in [Backgrounds, Text Colors and Fonts](#background-text-color-and-font), where each typeface is described in full:
 
 - **3, 4, and 5 are missing.** The values jump from 2 → 6. The client validates against the eight above and discards the others, so an unknown value behaves exactly like not sending a font.
 - **`font` also accepts the raw numbers**, if you don’t want to import — `font: 8` is `CALISTOGA_REGULAR`.
@@ -3564,12 +3527,12 @@ await sock.sendMessage(groupJid, {
 }, { backgroundColor: '#7C3AED' })
 ```
 
-Because its payload is wrapped, `message.conversation` is `undefined` on the receiving side, and the actual content is one layer underneath. Run it through `normalizeMessageContent` before reading it, just like any other wrapper — see [All Message Types](#-semua-jenis-pesan).
+Because its payload is wrapped, `message.conversation` is `undefined` on the receiving side, and the actual content is one layer underneath. Run it through `normalizeMessageContent` before reading it, just like any other wrapper — see [All Message Types](#all-message-types).
 
 > [!NOTE]
 > `groupStatusMessageV2` is field 103 of `Message`; the older `groupStatusMessage` is field 96. Both are `FutureProofMessage` wrappers, and the relay layer adds a meta node for each, but `groupStatus: true` always builds V2. WhatsApp Web only ever *parsed* this — it has no send path for group status at all, so on the official client, this is posted from a phone.
 
-<a id="apa-saja-yang-benar-benar-bisa-digayakan"></a>
+<a id="what-can-actually-be-styled"></a>
 ### What Can Actually Be Styled
 
 It’s worth saying this plainly, because it’s the most common misconception:
@@ -3586,19 +3549,17 @@ Group status isn’t a separate row: `groupStatus: true` wraps whichever of thos
 
 `ImageMessage` and `VideoMessage` **do not have color or font fields in the protobuf** — not in the WhatsApp Web specification, and not on Android. Colored text that you see over a photo in the app is baked into the image by the media editor before upload, so if you want that from a bot, draw it onto the photo yourself and then send it as a regular image.
 
-To add a custom audience badge to either one, see [Custom Status Audiences](#audiens-status-kustom-teman-dekat).
+To add a custom audience badge to either one, see [Custom Status Audiences](#custom-status-audience-close-friends).
 
 ---
 
-<a id="readme-section-26"></a>
-<a id="-newsletter--channel"></a>
-<a id="-newsletter-channel"></a>
+<a id="newsletter-channel"></a>
 ## 📢 Newsletter / Channel
 
-<a id="membuat-dan-menyunting-channel"></a>
+<a id="creating-and-editing-channels"></a>
 ### Creating and Editing Channels
 
-<a id="membuat-channel"></a>
+<a id="creating-a-channel"></a>
 #### Creating a Channel
 
 ```js
@@ -3610,7 +3571,7 @@ const newsletter = await sock.newsletterCreate(
 console.log(newsletter)
 ```
 
-<a id="mengubah-nama"></a>
+<a id="changing-names"></a>
 #### Changing Names
 
 ```js
@@ -3620,7 +3581,7 @@ await sock.newsletterUpdateName(
 )
 ```
 
-<a id="mengubah-deskripsi"></a>
+<a id="changing-description"></a>
 #### Changing Description
 
 ```js
@@ -3630,7 +3591,7 @@ await sock.newsletterUpdateDescription(
 )
 ```
 
-<a id="mengubah-foto"></a>
+<a id="changing-a-photo"></a>
 #### Changing a Photo
 
 ```js
@@ -3640,7 +3601,7 @@ await sock.newsletterUpdatePicture(
 )
 ```
 
-<a id="pengaturan-reaksi"></a>
+<a id="reaction-settings"></a>
 #### Reaction Settings
 
 ```js
@@ -3649,7 +3610,7 @@ await sock.newsletterUpdateReactions('123456789@newsletter', 'BASIC')
 
 `ALL` allows any emoji, `BASIC` allows only the built-in set, `NONE` disables reactions, and `BLOCKLIST` uses a server-side blocklist. Otherwise, it is rejected before the request is sent.
 
-<a id="mengikuti-channel"></a>
+<a id="following-channels"></a>
 ### Following Channels
 
 <a id="follow-unfollow"></a>
@@ -3668,7 +3629,7 @@ await sock.newsletterMute('123456789@newsletter')
 await sock.newsletterUnmute('123456789@newsletter')
 ```
 
-<a id="membisukan-aktivitas-admin-atau-follower"></a>
+<a id="muting-admin-or-follower-activity"></a>
 #### Muting Admin or Follower Activity
 
 WhatsApp Web replaced the old mute/unmute pair with a single setting that separates admin notifications from follower notifications.
@@ -3680,7 +3641,7 @@ await sock.newsletterUpdateUserSetting('123456789@newsletter', 'FOLLOWER_NOTIFIC
 
 `newsletterMute` and `newsletterUnmute` are shorthand forms for the same mutation as `ADMIN_NOTIFICATIONS`, and that is exactly what WhatsApp Web's mute toggle sends. They used to call a separate pair of operations that are no longer present in either client, so now both return the same `{ id, state }` as the settings call.
 
-<a id="mengambil-daftar-channel-yang-diikuti"></a>
+<a id="fetching-the-list-of-followed-channels"></a>
 #### Fetching the List of Followed Channels
 
 ```js
@@ -3694,10 +3655,10 @@ const lengkap = await sock.newsletterSubscribed({
 
 The query, `WAWebMexFetchAllNewslettersMetadataJobQuery`, declares `fetch_status_metadata` and `fetch_wamo_sub` without default values, so both must be sent. Up to version `1.3.10`, this fork sent empty variables and the call failed on the server; now both are always sent, `false` unless you request otherwise.
 
-<a id="membaca-channel"></a>
+<a id="reading-channels"></a>
 ### Reading Channels
 
-<a id="mengambil-metadata-channel"></a>
+<a id="fetching-channel-metadata"></a>
 #### Fetching Channel Metadata
 
 ```js
@@ -3727,7 +3688,7 @@ metadata.thread_metadata.wamo_sub          // { plan_id }
 metadata.status_metadata                   // { last_status_server_id, last_status_sent_time }
 ```
 
-<a id="pembaruan-pesan-bertahap"></a>
+<a id="incremental-message-updates"></a>
 #### Incremental Message Updates
 
 Only ask what has changed in a channel since a given timestamp, rather than fetching its history again.
@@ -3760,7 +3721,7 @@ const insights = await sock.newsletterInsights('123456789@newsletter', {
 
 `metrics_status` is `OK` or `MISSING`; `MISSING` means the server has no data for the requested window.
 
-<a id="reaksi-dan-vote-milik-sendiri"></a>
+<a id="your-reactions-and-votes"></a>
 #### Your Reactions and Votes
 
 Everything you reacted to or voted on across channels, without browsing every message.
@@ -3779,10 +3740,10 @@ for (const group of groups) {
 
 `pollVote.hashes` is the SHA-256 hash of the option, encoded as hex — match it against the poll options to find out which one you selected.
 
-<a id="memposting-dan-bereaksi"></a>
+<a id="posting-and-reacting"></a>
 ### Posting and Reacting
 
-<a id="bereaksi-ke-pesan-channel"></a>
+<a id="reacting-to-channel-messages"></a>
 #### Reacting to Channel Messages
 
 ```js
@@ -3803,7 +3764,7 @@ await sock.newsletterReactMessage(
 )
 ```
 
-<a id="pin-unpin-pesan"></a>
+<a id="pin-unpin-messages"></a>
 #### Pin / Unpin Messages
 
 Receives `server_id` the message, not its message key.
@@ -3813,7 +3774,7 @@ await sock.newsletterPinMessages('123456789@newsletter', [175])
 await sock.newsletterUnpinMessages('123456789@newsletter', 175)
 ```
 
-<a id="label-konten"></a>
+<a id="content-label"></a>
 #### Content Label
 
 ```js
@@ -3823,7 +3784,7 @@ await sock.newsletterLabelPaidPartnership('123456789@newsletter', 175)
 
 `messageType` the third argument and its default `MESSAGE`; provide `STATUS` to label the channel status.
 
-<a id="vote-di-polling-channel"></a>
+<a id="voting-in-polling-channels"></a>
 #### Voting in Polling Channels
 
 Channel votes are sent unencrypted as an option hash, unlike encrypted votes used in chats.
@@ -3832,7 +3793,7 @@ Channel votes are sent unencrypted as an option hash, unlike encrypted votes use
 await sock.newsletterSendPollVote('123456789@newsletter', pollServerId, ['Jakarta'])
 ```
 
-<a id="pemberi-vote-polling"></a>
+<a id="polling-vote-provider"></a>
 #### Polling Vote Provider
 
 ```js
@@ -3844,7 +3805,7 @@ const voters = await sock.newsletterPollVoters('123456789@newsletter', 175, {
 
 The response groups voters by `vote_hash`, each with an array of `voter_list.edges`.
 
-<a id="pengirim-reaksi"></a>
+<a id="reaction-sender"></a>
 #### Reaction Sender
 
 ```js
@@ -3854,7 +3815,7 @@ const senders = await sock.newsletterReactionSenders('123456789@newsletter', 175
 <a id="status-channel"></a>
 ### Status Channel
 
-<a id="memposting-status-channel"></a>
+<a id="posting-a-channel-status"></a>
 #### Posting a Channel Status
 
 A channel can post its own status — a ring around its avatar that can be tapped through like a story. This is a real WhatsApp feature with its own stanza, not a `status@broadcast` post addressed to the channel.
@@ -3899,7 +3860,7 @@ They look the same to viewers and completely different on the wire.
 
 The library handles the media difference for you: `sendNewsletterStatus` uploads through the newsletter path and automatically puts the returned handle into `media_id`. The supported types are text, images, videos, gifs, and audio — documents and stickers are rejected. WhatsApp Web itself only publishes images and videos, so the other two get a warning and may be rejected by the server.
 
-<a id="dari-mana-server-id-datangnya"></a>
+<a id="where-the-server-id-comes-from"></a>
 ##### Where the Server Id Comes From
 
 The `<ack>` that responds to a published status carries `from`, `class`, `id`, and `t` — and carries no server id at all. This is not a failure; the id arrives a moment later, in the `<status>` stanza echoed back to the publisher by the server, marked with `is_sender="true"`.
@@ -3921,7 +3882,7 @@ await sock.sendNewsletterStatusReaction('123456789@newsletter', posted.newslette
 
 The wait is bounded and never blocks delivery: if the echo doesn't arrive, `newsletterStatusServerId` is `undefined` and everything else remains unchanged. Configure it with `serverIdTimeoutMs`, or skip it with `resolveServerId: false` if you only care about whether it was sent.
 
-<a id="memeriksa-apakah-channel-boleh-memposting"></a>
+<a id="checking-whether-a-channel-can-post"></a>
 ##### Checking Whether a Channel Can Post
 
 WhatsApp gates channel status creation on server-provided, per-channel capabilities, not on a setting you can toggle. Check first before building a posting flow:
@@ -3932,7 +3893,7 @@ const { canPost, canPostMusic, capabilities } = await sock.newsletterCanPostStat
 
 `canPost` is `CHANNEL_STATUS_PRODUCER` in its capability list. The full set of checks applied by WhatsApp Web is: the `channel_status_creation` flag is enabled, you are an admin or the owner, the channel is not suspended or terminated, and the channel has `CHANNEL_STATUS_PRODUCER`. Only the last one is visible to the client, and it’s the one that actually differs by channel — the rollout flag is off by default on Web, which is why the button isn’t there while it is on mobile.
 
-<a id="status-pertanyaan"></a>
+<a id="question-status"></a>
 ##### Question Status
 
 A channel status can include a question box, and its followers answer it.
@@ -3946,7 +3907,7 @@ await sock.sendNewsletterStatus('123456789@newsletter', {
 
 The answer is returned as `questionResponseMessage`. Reshare one of them over a new status with `interactionType: 'question_reshare'` plus `parentServerId` and `responseServerId`; publish your own answer with `interactionType: 'question_response'` and `parentServerId`. Question statuses must sit above media—WhatsApp Web never publishes text-only ones.
 
-<a id="membaca-status-channel"></a>
+<a id="reading-channel-statuses"></a>
 #### Reading Channel Statuses
 
 ```js
@@ -3970,7 +3931,7 @@ const updates = await sock.getNewsletterStatusUpdates('123456789@newsletter', {
 })
 ```
 
-<a id="atribusi-status-channel"></a>
+<a id="channel-status-attribution"></a>
 #### Channel Status Attribution
 
 rabbitxmd Baileys opens `StatusAttribution.Type.NEWSLETTER_STATUS` with the existing channel redistribution metadata in WAProto.
@@ -4008,7 +3969,7 @@ await sock.sendMessage('status@broadcast', {
 })
 ```
 
-<a id="siapa-yang-mengirim-pesan-channel"></a>
+<a id="who-sent-the-channel-message"></a>
 #### Who Sent the Channel Message
 
 Channel messages carry the display name and photo of the admin who posted them in the `<meta>` block that used to be discarded. Now they’re decoded into `newsletterMeta`.
@@ -4030,10 +3991,10 @@ sock.ev.on('messages.upsert', ({ messages }) => {
 
 Messages posted by the bot itself to a channel now arrive with `key.fromMe: true` (WhatsApp marks them as `is_sender`), plus `key.isNewsletterSender`. Previously, they looked like messages from someone else, so the bot could reply to its own channel posts.
 
-<a id="pertanyaan"></a>
+<a id="questions"></a>
 ### Questions
 
-<a id="jawaban-pertanyaan"></a>
+<a id="question-answers"></a>
 #### Question Answers
 
 Answers to channel questions, along with the followers behind each one.
@@ -4042,7 +4003,7 @@ Answers to channel questions, along with the followers behind each one.
 const { responses } = await sock.newsletterQuestionResponses('123456789@newsletter', 175, {
   count: 50,
   filter: 'starred',
-  searchText: 'harga'
+  searchText: 'price'
 })
 
 for (const r of responses) {
@@ -4054,7 +4015,7 @@ for (const r of responses) {
 
 `filter` accepts `contacts`, `replied`, or `starred`; `searchText` searches in the answer; `before` searches backward.
 
-<a id="menyembunyikan-jawaban-pertanyaan"></a>
+<a id="hiding-a-questions-answer"></a>
 #### Hiding a Question’s Answer
 
 Moderates a follower’s answer to a channel question.
@@ -4069,7 +4030,7 @@ await sock.newsletterQuestionResponseState('123456789@newsletter', questionServe
 <a id="admin"></a>
 ### Admin
 
-<a id="kemampuan-admin"></a>
+<a id="admin-capabilities"></a>
 #### Admin Capabilities
 
 Which channel features the server has enabled for you. This is the gate that WhatsApp Web itself checks before offering a feature.
@@ -4082,7 +4043,7 @@ console.log(capabilities)
 
 You need admin or owner rights in the channel; other channels reply `Not Authorized`.
 
-<a id="profil-admin"></a>
+<a id="admin-profile"></a>
 #### Admin Profile
 
 Channel admins can set their own name and photo, which appear with every update they post, so followers can see who authored it, not just which channel it came from. WhatsApp calls its channel-level toggle **Show admin profile**.
@@ -4113,7 +4074,7 @@ sock.ev.on('newsletter-admin-profile.update', ({ id, adminProfile }) => {
 
 Setting your own admin name or photo is **not possible from any client API**. WhatsApp Web has only ever *received* admin profiles: there is no mutation for that, `newsletterUpdate` only accepts name, description, photo, and reaction settings, and the "Show admin profile" toggle in the Web UI is rendered without a handler. It is set from the phone, and only in channels that have the `ADMIN_PROFILE` capability.
 
-<a id="undangan-admin"></a>
+<a id="admin-invitations"></a>
 #### Admin Invitations
 
 ```js
@@ -4122,7 +4083,7 @@ await sock.newsletterRevokeAdminInvite('123456789@newsletter', '9181234567890@s.
 await sock.newsletterAcceptAdminInvite('123456789@newsletter')
 ```
 
-<a id="undangan-admin-yang-menggantung"></a>
+<a id="pending-admin-invitations"></a>
 #### Pending Admin Invitations
 
 ```js
@@ -4130,10 +4091,10 @@ const pending = await sock.newsletterPendingAdminInvites('123456789@newsletter')
 // [ { id: '918xxxxxxxxx@s.whatsapp.net', phoneNumber: '918xxxxxxxxx' } ]
 ```
 
-<a id="mencari-channel"></a>
+<a id="searching-for-channels"></a>
 ### Searching for Channels
 
-<a id="penemuan"></a>
+<a id="discovery"></a>
 #### Discovery
 
 ```js
@@ -4141,7 +4102,7 @@ const recommended = await sock.newsletterRecommended({ limit: 20, countryCodes: 
 const similar = await sock.newsletterSimilar('123456789@newsletter', { limit: 20 })
 ```
 
-<a id="direktori"></a>
+<a id="directory"></a>
 #### Directory
 
 Channel discovery, the same query used by the Updates tab. The categories are `BUSINESS`, `ENTERTAINMENT`, `LIFESTYLE`, `NEWS`, `ORGANIZATIONS`, `PEOPLE`, `SPORTS`, and `SPECIAL_EVENTS` through `SPECIAL_EVENTS_5`.
@@ -4158,10 +4119,10 @@ const found = await sock.newsletterDirectorySearch('rabbitxmd', { limit: 20 })
 const preview = await sock.newsletterDirectoryCategories({ categories: ['NEWS'], countryCode: 'ID' })
 ```
 
-<a id="penindakan"></a>
+<a id="enforcement"></a>
 ### Enforcement
 
-<a id="penindakan-dan-banding"></a>
+<a id="enforcement-and-appeals"></a>
 #### Enforcement and Appeals
 
 If a channel feature disappears without warning — admin profile settings, the status ring, posting ability — the cause is often enforcement action against the channel, not a rollout that hasn’t reached it yet. This shows what WhatsApp is restricting for it.
@@ -4186,7 +4147,7 @@ Each entry has the same structure:
   source: '...',
   appealState: '...',
   appealCreatedAt: undefined,
-  appealReasonOptions: [ { reason: 'RM_COPS', label: 'Saya pemegang haknya' } ],
+  appealReasonOptions: [ { reason: 'RM_COPS', label: 'I am the rights holder' } ],
   appealFormUrl: 'https://...',
   policy: { headline, subtitle, overview, explanation, adminDisclaimer }
 }
@@ -4201,9 +4162,7 @@ const reports = await sock.newsletterReports()
 await sock.newsletterAppealReport(reports[0].report_id, 'RESPONSE_VIOLATES_GUIDELINES')
 ```
 
-<a id="readme-section-27"></a>
-<a id="-username--info"></a>
-<a id="-username-info"></a>
+<a id="username-info"></a>
 ## 🪪 Username & Info
 
 WhatsApp Web moved usernames and Info text to MEX queries. This calls the same persisted query used by the Web client.
@@ -4229,7 +4188,7 @@ const { available, suggestions } = await sock.checkUsernameAvailability('rabbitx
 
 `setUsername` produces `true` only if the server responds with `SUCCESS`. `state` is either `ACTIVE` or `RESERVED`; provide `{ reserved: true }` when claiming a reserved name.
 
-<a id="aturan-username"></a>
+<a id="username-rules"></a>
 #### Username Rules
 
 `setUsername` and `checkUsernameAvailability` reject invalid names locally before they reach the server, so you get the reason instead of a generic failure. The rules are read directly from the Web client:
@@ -4259,12 +4218,11 @@ displayUsername('rexx')            // '@rexx'
 
 `@` at the beginning is stripped for you, so `setUsername('@rabbitxmd')` and `setUsername('rabbitxmd')` are the same call.
 
-<a id="info--status-teks"></a>
-<a id="info-status-teks"></a>
+<a id="text-info-status"></a>
 ### Text Info / Status
 
 ```js
-await sock.updateTextStatus('Sedang bikin bot', { emoji: '🤖', ephemeralDurationSec: 0 })
+await sock.updateTextStatus('Building a bot', { emoji: '🤖', ephemeralDurationSec: 0 })
 
 const mine = await sock.fetchTextStatus(['9181234567890@s.whatsapp.net'])
 const about = await sock.fetchAbout('9181234567890@s.whatsapp.net')
@@ -4275,7 +4233,7 @@ console.log(about.status)
 
 The classic IQ `updateProfileStatus` still works and is untouched.
 
-<a id="pemberitahuan-ketentuan-layanan"></a>
+<a id="terms-of-service-notices"></a>
 ### Terms of Service Notices
 
 WhatsApp gates some features behind notices that users must pass through. This reads the notice list and reports progress, using the same IQ as the Web client.
@@ -4289,7 +4247,7 @@ await sock.updateUserNoticeStage('20601216', 5)
 
 `stage` is the server-owned counter for that notification—read the current value from `fetchUserNotices` before advancing it.
 
-<a id="daftar-opt-out-pemasaran"></a>
+<a id="marketing-opt-out-list"></a>
 ### Marketing Opt-Out List
 
 ```js
@@ -4303,14 +4261,14 @@ await sock.updateOptOut({
 })
 ```
 
-<a id="pengaturan-push"></a>
+<a id="push-settings"></a>
 ### Push Settings
 
 ```js
 const settings = await sock.fetchPushSettings()
 ```
 
-<a id="link-preview-dari-sisi-server"></a>
+<a id="server-side-link-preview"></a>
 ### Server-Side Link Preview
 
 Let WhatsApp generate the preview instead of scraping the page yourself.
@@ -4322,11 +4280,10 @@ const preview = await sock.fetchServerLinkPreview('https://example.com')
 
 ---
 
-<a id="readme-section-28"></a>
-<a id="-pengelolaan-grup"></a>
+<a id="group-management"></a>
 ## 👥 Group Management
 
-<a id="membuat-grup"></a>
+<a id="creating-a-group"></a>
 ### Creating a Group
 
 ```js
@@ -4341,7 +4298,7 @@ const group = await sock.groupCreate(
 console.log(group.id)
 ```
 
-<a id="menambah-anggota"></a>
+<a id="adding-members"></a>
 ### Adding Members
 
 ```js
@@ -4352,7 +4309,7 @@ await sock.groupParticipantsUpdate(
 )
 ```
 
-<a id="mengeluarkan-anggota"></a>
+<a id="removing-members"></a>
 ### Removing Members
 
 ```js
@@ -4363,7 +4320,6 @@ await sock.groupParticipantsUpdate(
 )
 ```
 
-<a id="promote--demote"></a>
 <a id="promote-demote"></a>
 ### Promote / Demote
 
@@ -4372,7 +4328,7 @@ await sock.groupParticipantsUpdate(groupJid, [userJid], 'promote')
 await sock.groupParticipantsUpdate(groupJid, [userJid], 'demote')
 ```
 
-<a id="mengubah-deskripsi-grup"></a>
+<a id="changing-the-group-description"></a>
 ### Changing the Group Description
 
 ```js
@@ -4382,7 +4338,7 @@ await sock.groupUpdateDescription(
 )
 ```
 
-<a id="subjek-dan-pengaturan"></a>
+<a id="subject-and-settings"></a>
 ### Subject and Settings
 
 ```js
@@ -4392,7 +4348,7 @@ await sock.groupSettingUpdate(groupJid, 'announcement')
 
 `groupSettingUpdate` accepts one of `announcement` (only admins can send), `not_announcement`, `locked` (only admins can edit group info), or `unlocked`.
 
-<a id="siapa-yang-boleh-masuk-dan-siapa-yang-boleh-menambah"></a>
+<a id="who-can-join-and-who-can-add"></a>
 ### Who Can Join and Who Can Add
 
 ```js
@@ -4402,7 +4358,7 @@ await sock.groupJoinApprovalMode(groupJid, 'on')
 
 `groupMemberAddMode` is set to `admin_add` or `all_member_add`. `groupJoinApprovalMode` is set to `on` or `off`; when enabled, people using the invite link land in the request queue instead of going directly to the group.
 
-<a id="toggle-riwayat-grup"></a>
+<a id="group-history-toggle"></a>
 ### Group History Toggle
 
 The latest WA Web revision adds the app-state action `groupHistoryToggleAction` (whether old message history is shared with new members). In this revision, WhatsApp Web only has the **receiving** side — there’s no sending flow yet — so the fork decodes it and forwards it through the `groups.update` event:
@@ -4420,7 +4376,7 @@ sock.ev.on('groups.update', ([update]) => {
 
 When you (or another linked device) change this setting, the action is synced and the bot receives `{ id, groupHistoryToggleMode }`. A dedicated setter will be added once WA Web releases its send path, so the app-state index is guaranteed to be correct and the hash is not corrupted.
 
-<a id="antrean-permintaan-masuk"></a>
+<a id="incoming-request-queue"></a>
 ### Incoming Request Queue
 
 ```js
@@ -4429,7 +4385,7 @@ await sock.groupRequestParticipantsUpdate(groupJid, [userJid], 'approve')
 await sock.groupRequestParticipantsUpdate(groupJid, [userJid], 'reject')
 ```
 
-<a id="link-undangan"></a>
+<a id="invitation-link"></a>
 ### Invitation Link
 
 ```js
@@ -4444,7 +4400,7 @@ await sock.groupAcceptInvite(code)
 
 `groupGetInviteInfo` reads the group behind a code without joining it. There’s also a pair of direct invitations — `groupRevokeInviteV4(groupJid, invitedJid)` and `groupAcceptInviteV4` — for invitations sent to one person rather than as a link.
 
-<a id="pesan-sementara"></a>
+<a id="temporary-messages"></a>
 ### Temporary Messages
 
 ```js
@@ -4454,7 +4410,7 @@ await sock.groupToggleEphemeral(groupJid, 0)
 
 The duration is in seconds; `0` disables it. WhatsApp’s own options are 24 hours, 7 days, and 90 days.
 
-<a id="membaca-grup"></a>
+<a id="reading-groups"></a>
 ### Reading Groups
 
 ```js
@@ -4468,13 +4424,12 @@ await sock.groupLeave(groupJid)
 
 ---
 
-<a id="readme-section-29"></a>
-<a id="-komunitas"></a>
+<a id="communities"></a>
 ## 🏘️ Communities
 
 A community is a parent that owns groups. Each method mirrors its group counterpart, plus linking calls that have no group equivalent.
 
-<a id="membuat-dan-menautkan"></a>
+<a id="creating-and-linking"></a>
 ### Creating and Linking
 
 ```js
@@ -4490,7 +4445,7 @@ const linked = await sock.communityFetchLinkedGroups(community.id)
 
 `communityCreateGroup` creates a group that is already linked to its community. `communityLinkGroup` links an existing group — you must be an admin in both.
 
-<a id="anggota-dan-pengaturan"></a>
+<a id="members-and-settings"></a>
 ### Members and Settings
 
 ```js
@@ -4505,7 +4460,7 @@ await sock.communityToggleEphemeral(communityJid, 7 * 24 * 60 * 60)
 
 Actions and their values are the same as those in the group above.
 
-<a id="undangan-dan-pembacaan"></a>
+<a id="invitations-and-reading"></a>
 ### Invitations and Reading
 
 ```js
@@ -4521,8 +4476,7 @@ await sock.communityLeave(communityJid)
 
 ---
 
-<a id="readme-section-30"></a>
-<a id="-pengaturan-privasi"></a>
+<a id="privacy-settings"></a>
 ## 🔒 Privacy Settings
 
 ```js
@@ -4549,7 +4503,7 @@ await sock.updateOnlinePrivacy('match_last_seen')
 await sock.updateDisableLinkPreviewsPrivacy(true)
 ```
 
-<a id="pesan-sementara-bawaan"></a>
+<a id="default-temporary-message"></a>
 ### Default Temporary Message
 
 ```js
@@ -4559,7 +4513,7 @@ const durations = await sock.fetchDisappearingDuration(jidA, jidB)
 
 By default, this applies to new chats. `fetchDisappearingDuration` accepts any number of JIDs and reports each one's settings.
 
-<a id="pemblokiran"></a>
+<a id="blocking"></a>
 ### Blocking
 
 ```js
@@ -4568,7 +4522,7 @@ await sock.updateBlockStatus(jid, 'unblock')
 const blocked = await sock.fetchBlocklist()
 ```
 
-<a id="melaporkan-spam"></a>
+<a id="reporting-spam"></a>
 ### Reporting Spam
 
 ```js
@@ -4589,15 +4543,14 @@ It returns the jid and flow that were **actually sent** — not the ones you pas
 
 ---
 
-<a id="readme-section-31"></a>
-<a id="-semua-jenis-pesan"></a>
+<a id="all-message-types"></a>
 ## 📨 All Message Types
 
 `message.message` is a box with exactly one key filled in, and that key
 names the type. There are **115** of them. Two things trip up almost everyone
 starting out, so read this section before hunting for bugs that aren’t there.
 
-<a id="kenapa-conversation-kadang-kosong"></a>
+<a id="why-is-conversation-sometimes-empty"></a>
 ### Why is `conversation` sometimes empty
 
 **31 of 115 are wrappers.** They don’t carry content of their own — they hold
@@ -4650,7 +4603,7 @@ WhatsApp Web maps `audioStickerMessage` to no message type at all, and the stick
 parser does not read `audioMessage` back out. Treat both as fields to recognize
 when they start arriving, not to send.
 
-<a id="84-sisanya"></a>
+<a id="the-remaining-84"></a>
 ### The remaining 84
 
 These carry the content. You’ll use a handful constantly and never touch the
@@ -4674,15 +4627,14 @@ when it’s just a type you haven’t encountered before.
 
 `protocolMessage` merit special mention: deletions, edits, disappearing-message timer changes, and app-state synchronization all arrive as this single type, distinguished by its `type`. A bot that ignores it will appear never to notice when a message is deleted.
 
-<a id="membaca-pesan-rich"></a>
+<a id="reading-rich-messages"></a>
 ### Reading rich messages
 
-Messages from other bots — AI Rich, A2UI, Bloks — leave `conversation` empty and `getContentType` only reports the wrapper. `readRichMessage` normalizes them all into one form; see [Reading Rich Messages](#membaca-balik-pesan-rich).
+Messages from other bots — AI Rich, A2UI, Bloks — leave `conversation` empty and `getContentType` only reports the wrapper. `readRichMessage` normalizes them all into one form; see [Reading Rich Messages](#reading-rich-messages-back).
 
 ---
 
-<a id="readme-section-32"></a>
-<a id="-presence-dan-tanda-dibaca"></a>
+<a id="presence-and-read-receipts"></a>
 ## 👀 Presence and Read Receipts
 
 ```js
@@ -4698,7 +4650,7 @@ await sock.sendPresenceUpdate('unavailable')
 
 You only receive someone's presence after `presenceSubscribe` on their JID. `available` and `unavailable` are your own global states and don't accept a JID; the rest are per-chat typing indicators. `recording` is sent over the wire as `composing` with `media: audio`, and that's what produces "recording audio…".
 
-<a id="menandai-sudah-dibaca"></a>
+<a id="marking-as-read"></a>
 ### Marking as Read
 
 ```js
@@ -4710,7 +4662,7 @@ await sock.sendReceipts([msg.key], 'read')
 
 `readMessages` that you should use. `sendReceipt` and `sendReceipts` are lower-level layers beneath it, with their receipt types explicitly named — `read`, `read-self`, `played`, or `undefined` for ordinary sent receipts.
 
-<a id="memeriksa-nomor"></a>
+<a id="checking-numbers"></a>
 ### Checking Numbers
 
 ```js
@@ -4720,7 +4672,7 @@ for (const entry of results) {
 }
 ```
 
-<a id="cari-lewat-username"></a>
+<a id="search-by-username"></a>
 #### Search by username
 
 `onWhatsApp` only accepts phone numbers. To resolve **`@username` → JID** (start a chat via username), use `onWhatsAppUsername`:
@@ -4749,8 +4701,7 @@ Accepts one or more JIDs. Returns `[{ jid, username }]` only for JIDs that actua
 
 ---
 
-<a id="readme-section-33"></a>
-<a id="-keadaan-chat"></a>
+<a id="chat-state"></a>
 ## 🗂️ Chat State
 
 `chatModify` writes to app state, so a single change is synced to the phone and every other linked device.
@@ -4769,7 +4720,7 @@ await sock.chatModify({ contact: { fullName: 'rabbitxmd' } }, jid)
 
 `mute` is the duration in milliseconds, and `null` cancels the mute. Some of them require `lastMessages` — the server uses it to place the change on its chat timeline, and throws an error without it.
 
-<a id="riwayat-dan-sinkronisasi-ulang"></a>
+<a id="history-and-resynchronization"></a>
 ### History and Resynchronization
 
 ```js
@@ -4782,8 +4733,7 @@ await sock.resyncAppState(['regular_high'], false)
 
 ---
 
-<a id="readme-section-34"></a>
-<a id="-label"></a>
+<a id="label"></a>
 ## 🏷️ Label
 
 Labels are a WhatsApp Business feature.
@@ -4800,8 +4750,7 @@ await sock.removeMessageLabel(jid, messageId, labelId)
 
 ---
 
-<a id="readme-section-35"></a>
-<a id="-bisnis-dan-katalog"></a>
+<a id="business-and-catalog"></a>
 ## 🛍️ Business and Catalog
 
 ```js
@@ -4815,7 +4764,7 @@ const order = await sock.getOrderDetails(orderId, tokenBase64)
 
 `updateBusinessProfile` is also exported with its original misspelling, `updateBussinesProfile`; both are the same function.
 
-<a id="mengelola-produk"></a>
+<a id="managing-products"></a>
 ### Managing Products
 
 ```js
@@ -4832,7 +4781,7 @@ await sock.productUpdate(created.id, { price: 20000 })
 await sock.productDelete([created.id])
 ```
 
-<a id="profil-dan-balasan-cepat"></a>
+<a id="profile-and-quick-replies"></a>
 ### Profile and Quick Replies
 
 ```js
@@ -4846,7 +4795,7 @@ await sock.removeContact(jid)
 
 `removeContact` is `chatModify({ contact: null })` with a friendlier name, so it syncs to your phone just like other contact edits.
 
-<a id="mengambil-ulang-media-kedaluwarsa"></a>
+<a id="retrieving-expired-media"></a>
 ### Retrieving Expired Media
 
 ```js
@@ -4855,7 +4804,7 @@ const refreshed = await sock.updateMediaMessage(msg)
 
 WhatsApp media URL expired. If a download fails for an old message, this requests a new `directPath` from the sender’s device and returns the message with that field filled in — then download again.
 
-<a id="label-anggota-grup"></a>
+<a id="group-member-labels"></a>
 ### Group Member Labels
 
 ```js
@@ -4885,8 +4834,7 @@ sock.ev.on('group.member-tag.update', ({ groupId, participant, label }) => {
 
 ---
 
-<a id="readme-section-36"></a>
-<a id="-panggilan"></a>
+<a id="calls"></a>
 ## 📞 Calls
 
 ```js
@@ -4903,7 +4851,7 @@ await sock.rejectCall(callId, callFrom)
 
 `createCallLink` accepts `audio` or `video` and returns only its token. Both prefixes are exported because they differ from the media names — the video link is under `/video/` while the audio link is under `/voice/`. Provide `event` with `startTime` in Unix seconds to schedule the call instead of opening it now.
 
-<a id="melakukan-panggilan-suara"></a>
+<a id="making-voice-calls"></a>
 ### Making Voice Calls
 
 Its VoIP stack runs the WhatsApp Web calling engine in the same process and uses **the socket you’re already logged in with**. There’s no second pairing and no second QR code: pair once, and the same session makes the call.
@@ -4946,7 +4894,7 @@ sock.ev.on('connection.update', async ({ connection }) => {
 })
 ```
 
-<a id="memainkan-antrean-audio"></a>
+<a id="playing-the-audio-queue"></a>
 ### Playing the Audio Queue
 
 Each call receives a playlist, and the queue drives the call, not the other way around: play one track, hang up when it finishes; or play one, wait while the next track is being searched for, play that one, then hang up.
@@ -4986,7 +4934,7 @@ await call.waitForEnd()
 
 `enqueue` also accepts an array, `skip()` discards the currently playing track, `play()` replaces the queue with a single track immediately, and `queued()` and `nowPlaying()` report what remains and what is currently playing. Audio still buffered from a track that has finished playing drains completely before the next one starts, so a track is never cut off at the end because the queue advanced.
 
-<a id="panggilan-video"></a>
+<a id="video-calls"></a>
 ### Video Calls
 
 Both one-on-one and group calls support video. Frames come from ffmpeg just like audio, so video sources can be files, URLs, still images, or `lavfi:` generators.
@@ -5021,7 +4969,7 @@ The engine selects a resolution and frame rate when the call connects, and the f
 
 Audio and video are two ffmpeg processes with two different clocks. Playing the same file through both will cause them to drift; if you need them locked together, pass the same file only to `playlist` and leave the video as a still image.
 
-<a id="berbagi-layar"></a>
+<a id="screen-sharing"></a>
 ### Screen Sharing
 
 The same video, sent as screen sharing rather than as a camera. This is a separate wasm entry point, so the recipient sees it labeled as a shared screen, rather than as the bot turning on its camera.
@@ -5041,7 +4989,7 @@ Which is better depends on what you’re sending, and it’s worth testing both 
 - **Screen sharing** is best for static content — slides, lyrics, a single card. Its encoder prioritizes sharpness over motion, and a 16:9 source isn’t forced into a portrait camera frame.
 - **Camera path** is best for moving images, and reaches everyone. Screen sharing is gated by `calling_screen_share_milestone_version`: recipients with an older version of WhatsApp get a “please update” dialog instead of your content. Groups also have a participant limit for sharing, and usually only one participant can share at a time.
 
-<a id="panggilan-grup"></a>
+<a id="group-calls"></a>
 ### Group Calls
 
 ```js
@@ -5073,7 +5021,7 @@ Those three files belong to WhatsApp Web itself, carried byte for byte. A supply
 
 Nothing is written to stdout unless you ask: pass `debug: true` for its built-in tracing, or `logger: (...args) => …` to direct it to your own logger.
 
-<a id="call-kit-incoming-calls-and-live-audio"></a>
+<a id="calls-call-kit"></a>
 ### 📞 Calls: Call Kit
 
 > **Made by Rabbit Xmd · Mr Rabbit.** Don't claim this code.
@@ -5167,7 +5115,7 @@ Video is **H.264** in both directions and nothing captures a screen for you. [CA
 - Use either `makeVoipClient` or `attachCalls` on a given socket, not both.
 - Your socket and Call Kit both ack `<call>` stanzas, so an offer gets two acks. Not known to hurt, unconfirmed on a live account.
 
-<a id="keluar"></a>
+<a id="exit"></a>
 ### Exit
 
 ```js
@@ -5178,11 +5126,10 @@ This unlinks the device on WhatsApp’s side, rendering the stored credentials u
 
 ---
 
-<a id="readme-section-37"></a>
-<a id="-foto-profil"></a>
+<a id="profile-photo"></a>
 ## 📷 Profile Photo
 
-<a id="mengambil-url-foto-profil"></a>
+<a id="getting-the-profile-photo-url"></a>
 ### Getting the Profile Photo URL
 
 ```js
@@ -5190,7 +5137,7 @@ const url = await sock.profilePictureUrl(jid, 'image')
 console.log(url)
 ```
 
-<a id="mengubah-foto-profil"></a>
+<a id="changing-the-profile-photo"></a>
 ### Changing the Profile Photo
 
 ```js
@@ -5199,7 +5146,7 @@ await sock.updateProfilePicture(jid, {
 })
 ```
 
-<a id="menghapus-foto-profil"></a>
+<a id="removing-profile-photo"></a>
 ### Removing Profile Photo
 
 ```js
@@ -5208,8 +5155,7 @@ await sock.removeProfilePicture(jid)
 
 ---
 
-<a id="readme-section-38"></a>
-<a id="-ekspor-yang-berguna"></a>
+<a id="useful-exports"></a>
 ## 🧰 Useful Exports
 
 Some commonly used exports:
@@ -5252,7 +5198,7 @@ console.log(MESSAGE_BUILDER_VERSION)
 console.log(MessageBuilder.VERSION)
 ```
 
-<a id="cache-internal"></a>
+<a id="internal-cache"></a>
 ### Internal Cache
 
 > [!NOTE]
@@ -5268,7 +5214,7 @@ const userDevicesCache = config.userDevicesCache || new TTLCache({ stdTTL: 300 }
 
 So the regular `makeWASocket({ auth })` is already complete. Only the contents of the box change, not the door.
 
-<a id="kapan-ttlcache-perlu-diimpor"></a>
+<a id="when-ttlcache-needs-to-be-imported"></a>
 #### When `TTLCache` needs to be imported
 
 Only if you actually want to submit your own cache—and that's nothing new; it has always been possible:
@@ -5291,7 +5237,7 @@ const sock = makeWASocket({
 
 Configs that accept it: `userDevicesCache`, `msgRetryCounterCache`, `callOfferCache`, `outboundResendCache`, `placeholderResendCache`, `mediaCache`, plus the third argument to `makeCacheableSignalKeyStore(store, logger, cache)`.
 
-<a id="kalau-bot-mu-sudah-menyerahkan-cache-sendiri"></a>
+<a id="if-your-bot-already-provides-its-own-cache"></a>
 #### If your bot already provides its own cache
 
 It will keep working without changes, including if you provide `new NodeCache(...)` from `node-cache` or your own `@cacheable/node-cache`. The library only calls eight methods — `get`, `set`, `has`, `del`, `mget`, `mset`, `flushAll`, `close` — and NodeCache has them all. The contract is duck-typed, not `instanceof`.
@@ -5323,8 +5269,7 @@ Measurements at 200,000 operations with the same access pattern as real-world us
 
 ---
 
-<a id="readme-section-39"></a>
-<a id="-memperbarui-versi-whatsapp-web"></a>
+<a id="updating-the-whatsapp-web-version"></a>
 ## 🔄 Updating the WhatsApp Web Version
 
 One command runs all its checks:
@@ -5421,8 +5366,7 @@ If your repo intentionally does not track lockfiles for this library package, ad
 
 ---
 
-<a id="readme-section-40"></a>
-<a id="-pesan-terjadwal"></a>
+<a id="scheduled-messages"></a>
 ## ⏰ Scheduled Messages
 
 WhatsApp schedules messages by sending them **immediately, encrypted**, then letting the server release the key at the selected time. The wrapper is `conditionalRevealMessage`; the key travels on the `<meta type="scheduled_message">` node alongside the message.
@@ -5484,8 +5428,7 @@ The reveal key uses AES-256-GCM, 32 bytes, with a 12-byte IV and the tag appende
 > [!WARNING]
 > All gates for this feature are disabled by default in the WhatsApp clients being shipped (`scheduled_messages_sender_enabled`, `scheduled_messages_receiver_enabled`, `channels_scheduling_updates_enabled`). The builder here already matches the wire format used by the client, but until WhatsApp enables the feature for an account, the server may reject or ignore the request. Treat it as experimental.
 
-<a id="readme-section-41"></a>
-<a id="-api-pesan-whatsapp-modern"></a>
+<a id="modern-whatsapp-message-api"></a>
 ## 🧪 Modern WhatsApp Message API
 rabbitxmd Baileys exposes helpers for newer protobuf message types already present in the bundled WAProto. This API is experimental because WhatsApp may gate server rendering or acceptance per account, per platform, or per rollout.
 
@@ -5513,7 +5456,7 @@ A key consists of four fields, and identifies one message anywhere in the accoun
 }
 ```
 
-<a id="pesan-yang-kamu-kirim"></a>
+<a id="the-message-you-send"></a>
 #### The message you send
 
 `sendMessage` returns the message it sent. Save it, then read `.key`:
@@ -5537,7 +5480,7 @@ const myGroupStatus = await sock.sendMessage(groupJid, { text: 'hello group', gr
 
 The return value is the entire `WebMessageInfo`, so `myStatus.message` and `myStatus.messageTimestamp` are also there if you need them.
 
-<a id="pesan-yang-kamu-terima"></a>
+<a id="messages-you-receive"></a>
 #### Messages you receive
 
 Each incoming message arrives with its key already attached, in the `messages.upsert` event:
@@ -5577,7 +5520,7 @@ await sock.sendMessage('status@broadcast', {
 
 The keys you store remain valid — they contain only four strings, so storing them in a database or JSON file is enough. Nothing here needs the original message body.
 
-<a id="pesan-yang-dibalas-orang"></a>
+<a id="messages-people-reply-to"></a>
 #### Messages people reply to
 
 If a message quotes another message, the quoted key is in its `contextInfo`:
@@ -5592,7 +5535,7 @@ const quotedKey = context && {
 }
 ```
 
-<a id="key-mana-untuk-apa"></a>
+<a id="which-key-goes-where"></a>
 #### Which key goes where
 
 The most time-consuming mistakes happen when you provide your own key where someone else’s is expected, or vice versa. Here’s who owns each one:
@@ -5609,12 +5552,12 @@ The most time-consuming mistakes happen when you provide your own key where some
 
 Each builder checks its key before building anything and throws `TypeError` naming the exact field — `addYours.key must be an object` if it’s missing, `addYours.key.id is required` if it’s present but incomplete. Either way, it fails at build time rather than being sent and silently ignored.
 
-<a id="polling-foto"></a>
+<a id="photo-polling"></a>
 ### Photo Polling
 
 Provide an `image` option, and the poll is sent as a photo poll: the option images are sent as related messages, and each option carries the hash expected by the server.
 
-This works in groups, one-on-one chats, and channels, and `hideVoter` and `endDate` can be combined with it—the poll remains in `pollCreationMessageV3`, the version where images are attached to its options. See [Poll settings](#pengaturan-polling).
+This works in groups, one-on-one chats, and channels, and `hideVoter` and `endDate` can be combined with it—the poll remains in `pollCreationMessageV3`, the version where images are attached to its options. See [Poll settings](#poll-settings).
 
 ```js
 await sock.sendMessage(jid, {
@@ -5631,9 +5574,9 @@ await sock.sendMessage(jid, {
 
 Each option image is uploaded and then sent as its own `pollCreationOptionImageMessage`, linked back to its poll through the `MEDIA_POLL` association. A poll with two image options is three messages on the wire.
 
-Options that are plain strings still send a normal text poll, and the two can be mixed. The other poll switches — multiple answers, hidden voter, add options, expiration time — are listed in [Poll settings](#pengaturan-polling).
+Options that are plain strings still send a normal text poll, and the two can be mixed. The other poll switches — multiple answers, hidden voter, add options, expiration time — are listed in [Poll settings](#poll-settings).
 
-<a id="pesan-pertanyaan"></a>
+<a id="question-messages"></a>
 ### Question Messages
 
 ```js
@@ -5663,7 +5606,7 @@ await sock.sendMessage('123456789@newsletter', {
 
 `questiontype` is `question` when posting a question, `response` when a follower answers it, and `reply` when its channel replies to an answer.
 
-<a id="jawaban-pertanyaan-masuk"></a>
+<a id="incoming-question-answers"></a>
 ### Incoming Question Answers
 
 A follower answers a question. Sent with `questiontype="response"`.
@@ -5677,7 +5620,7 @@ await sock.sendMessage(jid, {
 })
 ```
 
-<a id="balasan-pertanyaan"></a>
+<a id="reply-to-a-question"></a>
 ### Reply to a Question
 
 The channel replies to an answer by quoting it via the question’s server ID. It is sent with `questiontype="reply"`.
@@ -5693,7 +5636,7 @@ await sock.sendMessage('123456789@newsletter', {
 })
 ```
 
-<a id="jawaban-pertanyaan-di-status"></a>
+<a id="answers-to-questions-in-status"></a>
 ### Answers to Questions in Status
 
 ```js
@@ -5705,7 +5648,7 @@ await sock.sendMessage(jid, {
 })
 ```
 
-<a id="pesan-kutipan-status"></a>
+<a id="quoted-status-message"></a>
 ### Quoted Status Message
 
 ```js
@@ -5718,7 +5661,7 @@ await sock.sendMessage(jid, {
 })
 ```
 
-<a id="interaksi-stiker-status"></a>
+<a id="status-sticker-interactions"></a>
 ### Status Sticker Interactions
 
 ```js
@@ -5731,7 +5674,7 @@ await sock.sendMessage(jid, {
 })
 ```
 
-<a id="notifikasi-status"></a>
+<a id="status-notifications"></a>
 ### Status Notifications
 
 Supported notification types: `UNKNOWN` 0, `STATUS_ADD_YOURS` 1, `STATUS_RESHARE` 2, `STATUS_QUESTION_ANSWER_RESHARE` 3, and `STATUS_GROUP_STATUS_REPLY` 4, exported as `StatusNotificationType`.
@@ -5748,7 +5691,7 @@ await sock.sendMessage(jid, {
 })
 ```
 
-<a id="undangan-admin-channel"></a>
+<a id="channel-admin-invitation"></a>
 ### Channel Admin Invitation
 
 ```js
@@ -5764,7 +5707,7 @@ await sock.sendMessage(userJid, {
 
 `jpegThumbnail` and `contextInfo` can also be provided.
 
-<a id="undangan-follower-channel-v2"></a>
+<a id="channel-follower-invite-v2"></a>
 ### Channel Follower Invite V2
 
 ```js
@@ -5777,7 +5720,7 @@ await sock.sendMessage(userJid, {
 })
 ```
 
-<a id="audiens-status-kustom-teman-dekat"></a>
+<a id="custom-status-audience-close-friends"></a>
 ### Custom Status Audience (Close Friends)
 
 This is a status that displays a badge containing an emoji and a list name, and opens a dialog that says **"You are in the custom audience {name}"**. You choose the emoji and name, and that’s where the “custom emoji” part comes from.
@@ -5791,7 +5734,7 @@ This is **not** `groupStatusMessageV2`. Two different features are often confuse
 
 They are independent. A single status can be one, the other, or both.
 
-<a id="audiens-kustomnya"></a>
+<a id="the-custom-audience"></a>
 #### The custom audience
 
 ```js
@@ -5826,7 +5769,7 @@ await sock.sendMessage('status@broadcast', { text: 'hello', statusAudience: {} }
 > [!IMPORTANT]
 > `statusAudience` is the **label**, not the key. Who actually receives the status is determined by `statusJidList` — the people you send it to. Setting its metadata without narrowing that list means posting to everyone with the "Besties" badge enabled.
 
-<a id="status-grupnya"></a>
+<a id="group-status-2"></a>
 #### Group status
 
 `groupStatus: true` wraps whatever you send inside `groupStatusMessageV2` and sets `contextInfo.isGroupStatus`, which is what makes the relay layer add the `is_group_status` meta node:
@@ -5870,9 +5813,9 @@ produces:
 }
 ```
 
-Note that `message.conversation` is `undefined` here — its text is two layers down. Run it through `normalizeMessageContent` first, like the other wrappers (see [All Message Types](#-semua-jenis-pesan)).
+Note that `message.conversation` is `undefined` here — its text is two layers down. Run it through `normalizeMessageContent` first, like the other wrappers (see [All Message Types](#all-message-types)).
 
-<a id="field-nya"></a>
+<a id="its-fields"></a>
 #### Its fields
 
 `contextInfo.statusAudienceMetadata` is field **69** of `ContextInfo`:
@@ -5903,7 +5846,7 @@ await sock.sendMessage('status@broadcast', {
 }, { statusJidList: bestiesJids })
 ```
 
-<a id="membaca-yang-kamu-terima"></a>
+<a id="reading-what-you-receive"></a>
 #### Reading what you receive
 
 ```js
@@ -5917,7 +5860,7 @@ if (audience) {
 }
 ```
 
-<a id="kalau-namanya-tetap-close-friends"></a>
+<a id="if-the-name-stays-close-friends"></a>
 #### If the name stays "Close friends"
 
 The emoji and the name travel in the same submessage, so if one arrives, the other does too. Check what you actually put on the wire before blaming the phone — `sendMessage` returns the message it sent:
@@ -6001,7 +5944,7 @@ await sock.sendMessage('status@broadcast', {
 }, { statusJidList })
 ```
 
-<a id="asosiasi-lainnya"></a>
+<a id="other-associations"></a>
 #### Other associations
 
 `addYours` is the shorthand form of the general mechanism, and it’s worth knowing because the same field ties together status polls, questions, reactions, and album items:
@@ -6021,7 +5964,7 @@ await sock.sendMessage('status@broadcast', {
 
 `AssociationType` is the client's own enum: `MEDIA_ALBUM` 1, `STATUS_POLL` 4, `STATUS_EXTERNAL_RESHARE` 6, `MEDIA_POLL` 7, `STATUS_ADD_YOURS` 8, `STATUS_NOTIFICATION` 9, `STICKER_ANNOTATION` 11, `STATUS_LINK_ACTION` 13, `STATUS_ADD_YOURS_AI_IMAGINE` 15, `STATUS_QUESTION` 16, `STATUS_ADD_YOURS_DIWALI` 17, `STATUS_REACTION` 18, `POLL_ADD_OPTION` 20, and others. Unlike `addYours`, the general form defaults to `UNKNOWN` rather than guessing for you.
 
-<a id="memberi-tahu-pemosting-aslinya"></a>
+<a id="notifying-the-original-poster"></a>
 #### Notifying the original poster
 
 Posting an answer does not itself notify whoever wrote its prompt. That's a separate `statusNotification`, and `STATUS_ADD_YOURS` is one type of it:
@@ -6039,7 +5982,7 @@ await sock.sendMessage(promptAuthorJid, {
 > [!NOTE]
 > **Add Yours** stickers — the prompt itself, with its own text — are composed on Android, and their wire layout is not disclosed anywhere in the WhatsApp Web bundle. Only the association is available, so that is all this library builds. Replying to an existing prompt is possible; creating a new prompt from a bot is not, and nothing here guesses the tags for that.
 
-<a id="mention-di-status"></a>
+<a id="mentions-in-status"></a>
 ### Mentions in Status
 
 Mentioning people in a status involves two messages: the status itself is sent to `status@broadcast` with the `mentioned_users` meta node, and each chat that is mentioned receives a small pointer message so the mention appears there — `statusMentionMessage` for an individual, `groupStatusMentionMessage` for a group, both wrapping `protocolMessage` of type `STATUS_MENTION_MESSAGE` (25).
@@ -6078,7 +6021,7 @@ const content = makeStatusMentionMessage({ key: myStatus.key, group: false })
 
 Both wrappers are `FutureProofMessage` — `statusMentionMessage` is field 87 of `Message`, `groupStatusMentionMessage` is field 92 — so the accepted one needs `normalizeMessageContent` like the other wrappers.
 
-<a id="reaksi-status-grup"></a>
+<a id="group-status-reactions"></a>
 ### Group Status Reactions
 
 ```js
@@ -6092,10 +6035,10 @@ await sock.sendMessage(groupJid, {
 
 The reaction is wrapped in `groupStatusMessageV2`, so the existing relay layer can include its group status metadata.
 
-<a id="menambah-opsi-polling"></a>
+<a id="adding-poll-options"></a>
 ### Adding Poll Options
 
-The original poll must be created with `canAddOption: true` (see [Polling settings](#pengaturan-polling)). Each message carries one option — `addOption` is a single value in the protobuf, not a list, so send multiple messages to add multiple options.
+The original poll must be created with `canAddOption: true` (see [Polling settings](#poll-settings)). Each message carries one option — `addOption` is a single value in the protobuf, not a list, so send multiple messages to add multiple options.
 
 ```js
 await sock.sendMessage(jid, {
@@ -6108,7 +6051,7 @@ await sock.sendMessage(jid, {
 
 `addOption` can be provided directly if you already have the protobuf options object.
 
-<a id="pesan-komentar"></a>
+<a id="comment-message"></a>
 ### Comment Message
 
 `content` accepts text or a protobuf message field. Raw protobuf content can be provided as `message`.
@@ -6124,22 +6067,22 @@ await sock.sendMessage(jid, {
 })
 ```
 
-<a id="pesan-undangan-acara"></a>
+<a id="event-invitation-message"></a>
 ### Event Invitation Message
 
 ```js
 await sock.sendMessage(jid, {
   eventInvite: {
     eventId: 'rabbitxmd-event-001',
-    eventTitle: 'Acara Komunitas rabbitxmd',
+    eventTitle: 'rabbitxmd Community Event',
     startTime: new Date(Date.now() + 3600000),
     endTime: new Date(Date.now() + 7200000),
-    caption: 'Sampai jumpa di sana'
+    caption: 'See you there'
   }
 })
 ```
 
-<a id="panggilan-terjadwal"></a>
+<a id="scheduled-calls"></a>
 ### Scheduled Calls
 
 ```js
@@ -6163,7 +6106,7 @@ await sock.sendMessage(jid, {
 })
 ```
 
-<a id="penanda-broadcast-lokasi"></a>
+<a id="location-broadcast-marker"></a>
 ### Location Broadcast Marker
 
 WhatsApp Desktop recognizes `location@broadcast` separately from `status@broadcast`. rabbitxmd Baileys exposes the marker and its detector without treating it as ordinary status fanout.
@@ -6173,7 +6116,7 @@ console.log(LOCATION_BROADCAST_JID)
 console.log(isJidLocationBroadcast('location@broadcast'))
 ```
 
-<a id="builder-tingkat-rendah"></a>
+<a id="low-level-builder"></a>
 ### Low-Level Builder
 
 ```js
@@ -6205,8 +6148,7 @@ This helper returns protobuf-compatible message content that can be passed to `g
 
 ---
 
-<a id="readme-section-42"></a>
-<a id="-sinyal-kesehatan-akun"></a>
+<a id="account-health-signals"></a>
 ## 🛡️ Account Health Signals
 
 WhatsApp tracks how an account contacts people it has never spoken to before, and tells its clients where the account stands. Reading these two signals is much more reliable than guessing safe delays.
@@ -6218,7 +6160,7 @@ Both are the exact same `w:mex` queries run by WA Web, so the answers come from 
 | `fetchNewChatMessageCap()` | `WAWebMexFetchNewChatMessageCappingInfoJobQuery` (`27910975521856601`) | any time after connecting |
 | `fetchAccountReachoutTimelock()` | `WAWebMexFetchReachoutTimelockJobQuery` (`23983697327930364`) | any time after connecting |
 
-<a id="kuota-pesan-ke-chat-baru"></a>
+<a id="message-quota-for-new-chats"></a>
 ### Message Quota for New Chats
 
 ```js
@@ -6265,13 +6207,13 @@ sock.ev.on('connection.update', ({ reachoutTimeLock }) => {
 })
 ```
 
-<a id="memakainya-sebagai-pengaman"></a>
+<a id="using-it-as-a-safeguard"></a>
 ### Using It as a Safeguard
 
 ```js
 const guard = async () => {
   const lock = await sock.fetchAccountReachoutTimelock()
-  if (lock.isActive) return { send: false, reason: 'timelock reachout sampai ' + lock.timeEnforcementEnds }
+  if (lock.isActive) return { send: false, reason: 'timelock reachout until ' + lock.timeEnforcementEnds }
 
   const cap = await sock.fetchNewChatMessageCap()
   if (cap.capped) return { send: false, reason: 'new chat quota runs out until ' + new Date(cap.cycleEnd * 1000) }
@@ -6287,11 +6229,10 @@ Check before a round and check again after every batch — `SECOND_WARNING` is t
 > [!NOTE]
 > Bulk messaging through unofficial clients violates WhatsApp’s Terms of Service, regardless of whether recipients have consented. The authorized route for opt-in bulk messaging is the WhatsApp Business Platform. These signals reduce the chance of triggering automated limits; they do not make any account safe.
 
-<a id="readme-section-43"></a>
-<a id="-penanganan-masalah"></a>
+<a id="troubleshooting"></a>
 ## 🐞 Troubleshooting
 
-<a id="cannot-read-properties-of-undefined-reading-undefined-saat-membalas"></a>
+<a id="cannot-read-properties-of-undefined-reading-undefined-when-replying"></a>
 ### `Cannot read properties of undefined (reading 'undefined')` when replying
 
 The full trace looks like this:
@@ -6330,7 +6271,7 @@ const quotable = !!getContentType(normalizeMessageContent(m.message))
 await sock.sendMessage(m.key.remoteJid, { text: 'hello' }, quotable ? { quoted: m } : {})
 ```
 
-<a id="bot-menjawab-di-semua-grup-kecuali-satu"></a>
+<a id="the-bot-replies-in-every-group-except-one"></a>
 ### The bot replies in every group except one
 
 A group where not a single message gets through — not one reply, while all the other groups work fine — is almost always a **sender key** problem, not your handler. Group messages are encrypted once with a single group sender key and then fanned out; that key has to reach each member’s device separately, and the library remembers who already has it in `sender-key-memory`, locked **per group**. That’s why the symptom affects one group and not the entire account.
@@ -6367,7 +6308,7 @@ Before blaming the sender key, rule out the two cheaper causes first:
 | Does `messageStubType` say `CIPHERTEXT`? | The message arrived but can’t be read. Same as above; it usually fixes itself after one or two messages. |
 | Does `sendMessage` throw an error for that jid? | Then it’s the group metadata fetch, not the encryption—check the error, not the key. |
 
-<a id="kode-pairing-harus-tepat-8-karakter"></a>
+<a id="the-pairing-code-must-be-exactly-8-characters"></a>
 ### The pairing code must be exactly 8 characters
 
 When using a custom pairing code:
@@ -6378,7 +6319,7 @@ await sock.requestPairingCode(phone, 'RABBIT01')
 
 The custom value must contain exactly eight characters.
 
-<a id="kode-pairing-muncul-tapi-ponselnya-tidak-pernah-menampilkan-prompt"></a>
+<a id="the-pairing-code-appears-but-the-phone-never-shows-a-prompt"></a>
 ### The pairing code appears, but the phone never shows a prompt
 
 Check what the request throws before assuming the notification is at fault. `requestPairingCode` now waits for the server and reports rejections instead of returning a code that was never registered:
@@ -6395,10 +6336,10 @@ If none of these appear and the code is registered, enter it manually via **What
 
 Verify from outside your bot with `node script/testpairing.js <number> --check-only`.
 
-<a id="permintaan-pairing-ditolak-dengan-409"></a>
+<a id="pairing-request-rejected-with-409"></a>
 ### Pairing request rejected with 409
 
-There is still other code pending. Wait until it finishes or call `sock.cancelPairingCode()` first — see [Pairing Code](#-kode-pairing).
+There is still other code pending. Wait until it finishes or call `sock.cancelPairingCode()` first — see [Pairing Code](#pairing-code).
 
 <a id="socket-is-required"></a>
 ### `Socket is required`
@@ -6411,7 +6352,7 @@ const button = new MB.Button(sock)
 
 Do not create it without providing `sock`.
 
-<a id="button-atau-airich-tergambar-berbeda"></a>
+<a id="button-or-airich-renders-differently"></a>
 ### Button or AIRich renders differently
 
 Interactive WhatsApp payloads can depend on:
@@ -6423,12 +6364,12 @@ Interactive WhatsApp payloads can depend on:
 
 Always test experimental message formats before using them in production.
 
-<a id="yang-muncul-lid-bukan-jid-nomor-telepon"></a>
+<a id="lid-appears-instead-of-a-phone-number-jid"></a>
 ### LID appears instead of a phone number JID
 
 This is normal in newer WhatsApp addressing flows. Check `participantAlt` or `remoteJidAlt` if available, rather than blindly converting `@lid` to `@s.whatsapp.net`.
 
-<a id="sesi-ter-logout"></a>
+<a id="session-logged-out"></a>
 ### Session logged out
 
 If WhatsApp returns `DisconnectReason.loggedOut`, delete the invalid local session and pair the account again.

@@ -512,7 +512,7 @@ class Toolkit {
 
 			try {
 				if (!Buffer.isBuffer(videoBuffer) || !videoBuffer.length) {
-					return fail(new Error('videoBuffer tidak valid atau kosong'));
+					return fail(new Error('videoBuffer is invalid or empty'));
 				}
 
 				const inputStream = new Readable({ read() {} });
@@ -529,7 +529,7 @@ class Toolkit {
 						let output = Buffer.concat(chunks);
 
 						if (!output.length) {
-							return fail(new Error('Output kosong — cek format atau timestamp video'));
+							return fail(new Error('Empty output — check the video format or timestamp'));
 						}
 
 						if (resize) {
@@ -3115,9 +3115,9 @@ class AIRich extends BaseBuilder {
 		}
 		AIRich._placeholderWarned = true;
 		const message = 'AIRich: verification: "placeholder" memasang proof palsu, jadi status verifikasinya FAILED dan '
-			+ 'kartu ini termasker di klien yang mengaktifkan ai_rich_response_unknown_sender_verification_masking_enabled. '
-			+ 'Bawaannya "auto" (proof dihilangkan, status UNKNOWN) tidak kena cabang masking itu. '
-			+ 'Untuk kartu yang pasti tampil pakai Button/ButtonV2/Carousel, atau teruskan jawaban Meta AI asli lewat forwardRichResponse.';
+			+ 'this card is masked on clients that enable ai_rich_response_unknown_sender_verification_masking_enabled. '
+			+ 'The default "auto" (proof omitted, status UNKNOWN) does not hit that masking branch. '
+			+ 'For a card that is sure to render, use Button/ButtonV2/Carousel, or forward a real Meta AI answer with forwardRichResponse.';
 		const logger = client?.logger ?? client?.ev?.logger;
 		if (logger?.warn) {
 			logger.warn({ gate: 'ai_rich_response_unknown_sender_verification_masking_enabled' }, message);

@@ -242,7 +242,7 @@ export const dataUri = (bytes, mimetype) => {
 
 const MEDIA_TAGS = new Set(['video', 'audio', 'img'])
 
-export const htmlMedia = (bytes, { mimetype, tag = 'video', label = 'Tap untuk memuat media', poster, id = 'm' + randomUUID().slice(0, 8), attributes = '' } = {}) => {
+export const htmlMedia = (bytes, { mimetype, tag = 'video', label = 'Tap to load media', poster, id = 'm' + randomUUID().slice(0, 8), attributes = '' } = {}) => {
     if (!MEDIA_TAGS.has(tag)) {
         throw new TypeError('htmlMedia tag must be one of ' + [...MEDIA_TAGS].join(', '))
     }
