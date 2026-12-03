@@ -311,8 +311,6 @@ Everything accepted by `makeWASocket`, along with its defaults:
 | `getMessage` | `async () => undefined` | provide old messages so the socket can answer resend requests |
 | `cachedGroupMetadata` | `async () => undefined` | reuse your own group metadata cache |
 | `emitOwnEvents` | `true` | emit events for actions performed by this device |
-| `AnchorGuard` | `false` | enable anti-crash/anti-ban protection via the `@rexxhayanasi/elaina-anchorguard` package |
-| `AnchorGuardConfig` | `{}` | options passed to AnchorGuard (see below) |
 | `fireInitQueries` | `true` | run initial queries (props, blocklist, privacy) |
 | `generateHighQualityLinkPreview` | `true` | fetch larger link preview thumbnails |
 | `linkPreviewImageThumbnailWidth` | `192` | link preview thumbnail width |
@@ -332,34 +330,6 @@ Everything accepted by `makeWASocket`, along with its defaults:
 | `makeSignalRepository` | default | replace the Signal protocol storage implementation |
 
 `getMessage` is more important than its default behavior might suggest: without it, recipients who request that a message be resent receive nothing, and the message appears as "waiting for this message". Point it to any storage you have.
-
-<a id="anchorguard-anti-crash-anti-ban"></a>
-### AnchorGuard (anti-crash / anti-ban)
-
-Anti-force-close and anti-spam-add protections are not bundled in the library; they live in a separate package [`@rexxhayanasi/elaina-anchorguard`](https://github.com/rexxzyid/Elaina-AnchorGuard). Install it, then enable it with the toggle:
-
-```bash
-npm install @rexxhayanasi/elaina-anchorguard
-```
-
-```js
-const sock = makeWASocket({
-  auth: state,
-  AnchorGuard: true,
-  AnchorGuardConfig: {
-    autoDelete: true,
-    blockOnBug: true,
-    revokeForEveryoneIfAdmin: true,
-    kickOnBug: true,
-    burstThreshold: 2,
-    guardGroupAdds: true,
-    metaAiNumbers: true,
-    addWatchlist: []
-  }
-})
-```
-
-When `AnchorGuard: true`, the socket automatically loads the package and installs the guard (crash message detection + deletion, burst circuit breaker, and anti-spam-add protection against Meta AI numbers in groups). If the package isn’t installed, the socket continues running normally and only logs a warning. The guard instance is available at `sock.anchorGuard`. All `AnchorGuardConfig` options are in the package README.
 
 ---
 

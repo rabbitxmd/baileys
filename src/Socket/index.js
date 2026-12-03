@@ -25,7 +25,7 @@ const makeWASocket = (config) => {
                 sock.anchorGuard = createAntiBugGuard(sock, { logger: sock.logger, ...(newConfig.AnchorGuardConfig || {}) });
             })
             .catch((error) => {
-                sock.logger?.warn?.({ error: error.message }, 'AnchorGuard diaktifkan tapi paket @rexxhayanasi/elaina-anchorguard belum terpasang. Jalankan: npm install @rexxhayanasi/elaina-anchorguard');
+                sock.logger?.warn?.({ error: error.message }, 'AnchorGuard is enabled but its optional package is not installed');
             });
     }
     return sock;

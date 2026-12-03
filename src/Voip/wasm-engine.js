@@ -245,7 +245,7 @@ export class WasmEngine {
             ...config,
             storageDir: config.storageDir
                 ? (path.isAbsolute(config.storageDir) ? config.storageDir : path.resolve(process.cwd(), config.storageDir))
-                : path.join(tmpdir(), "elaina-voip"),
+                : path.join(tmpdir(), "rabbitxmd-voip"),
             wasmPath,
             resourcesPath: basePath,
             enableLogs: config.enableLogs ?? true,

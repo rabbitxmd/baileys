@@ -519,7 +519,7 @@ class Sha256HMacBuilder {
 }
 const WAWebVoipPersistentFS = {
     getVoipPersistentDirectoryPath: function () {
-        return typedWorkerData?.storageDir || path.join(os.tmpdir(), "elaina-voip");
+        return typedWorkerData?.storageDir || path.join(os.tmpdir(), "rabbitxmd-voip");
     },
     initPersistentFS: async function (_module) {
         return Promise.resolve();

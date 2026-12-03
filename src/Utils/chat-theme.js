@@ -310,7 +310,7 @@ const prepareWallpaper = async (wallpaper, options) => {
     if (!isGif(source) && !isVideo(source)) {
         return source;
     }
-    const directory = await fs.mkdtemp(join(tmpdir(), 'elaina-chat-wallpaper-'));
+    const directory = await fs.mkdtemp(join(tmpdir(), 'rabbitxmd-chat-wallpaper-'));
     try {
         const sourcePath = join(directory, 'source');
         await fs.writeFile(sourcePath, source);
