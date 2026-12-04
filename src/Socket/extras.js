@@ -1,0 +1,225 @@
+/* RabbitXmd Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { generateMessageIDV2 } from '../Utils/generics.js';
+import { USyncQuery, USyncUser } from '../WAUSync/index.js';
+import { getBinaryNodeChild, getBinaryNodeChildren, isJidGroup, isLidUser, isPnUser, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
+import { executeWMexQuery } from './mex.js';
+import { extractGroupMetadata } from './groups.js';
+
+/** GraphQL (w:mex) query ids used by the account, trusted-device and profile helpers. */
+export const PRIVACY_MEX_IDS = Object.freeze({
+    FETCH_USER_PICTURE: '24983561624604410',
+    PROFILE_PICTURE_MUT: '24714239711610700',
+    ACCOUNT_LOGIN: '27298465499757130',
+    ACCOUNT_LOGOUT: '26863447609979190',
+    MULTI_ACCOUNT_REVOKE: '25846242091639660',
+    ADD_MULTI_ACCOUNT: '25502812266025190',
+    ADD_TRUSTED_DEVICE: '24522952587403290',
+    GET_TRUSTED_DEVICES: '25123358920671964',
+    UNTRUST_DEVICE: '26574930682133620',
+    DELETE_TRUSTED_DEVICE: '33867503889559536',
+    MOBILE_CONFIG_FETCH: '25676911271914596',
+    LINKED_PROFILES_SET: '25013968611531010',
+    LINKED_PROFILES_REMOVE: '24537675509265524',
+    LINKED_PROFILES_UPDATE: '24876967165297616',
+    MIGRATE_BLOCKLIST_LID: '25028600226770430'
+});
+
+export const USERNAME_EXTRA_QUERY_IDS = Object.freeze({
+    CHECK_MULTI: '27134626522840286',
+    GET_RECOMMENDATIONS: '26077456248616957'
+});
+
+/** Numeric reason codes for the `w:report` endpoint. */
+export const REPORT_REASON_CODES = Object.freeze({ spam: 1, harassment: 2, impersonation: 3, scam: 4, other: 5 });
+
+const DEFAULT_AI_BOT = '867051314767696';
+
+const extractAIGroupMetadata = (result) => {
+    const create = getBinaryNodeChild(result, 'create');
+    const group = getBinaryNodeChild(create || result, 'group') || getBinaryNodeChild(result, 'group');
+    if (!group) throw new Error('Group node not found in result');
+    return { ...extractGroupMetadata({ tag: 'result', attrs: {}, content: [group] }), isAIGroup: true };
+};
+
+const participantResults = (result, action) => {
+    const node = getBinaryNodeChild(result, action);
+    return getBinaryNodeChildren(node, 'participant').map((p) => ({ status: p.attrs.error || '200', jid: p.attrs.jid }));
+};
+
+/**
+ * Adds the extra helpers to a finished socket: account/trusted-device calls, username lookups,
+ * AI groups, user/message reports and newsletter status aliases. Mutates and returns `sock`.
+ */
+export const attachExtras = (sock, config = {}) => {
+    const { query, generateMessageTag, signalRepository } = sock;
+    const logger = sock.logger || config.logger;
+    const mex = (variables, queryId, dataPath) => executeWMexQuery(variables, queryId, dataPath, query, generateMessageTag);
+
+    // ── Account, trusted devices, linked profiles ────────────────────────────
+    const accountApi = {
+        fetchUserPictureInfo: (jid) => mex({ jid }, PRIVACY_MEX_IDS.FETCH_USER_PICTURE, 'xwa2_fetch_user_picture_info'),
+        setProfilePictureMex: (imageBase64, type = 'image') => mex({ input: { image: imageBase64, type } }, PRIVACY_MEX_IDS.PROFILE_PICTURE_MUT, 'xwa2_profile_picture_mutation'),
+        accountLogin: (phoneNumber) => mex({ input: { phone_number: phoneNumber } }, PRIVACY_MEX_IDS.ACCOUNT_LOGIN, 'xwa2_account_login'),
+        accountLogout: (phoneNumber, enabledBiometric = false) => mex({ input: { phone_number: phoneNumber, enabled_biometric: enabledBiometric } }, PRIVACY_MEX_IDS.ACCOUNT_LOGOUT, 'xwa2_account_logout'),
+        addMultiAccountLink: (phoneNumber) => mex({ input: { phone_number: phoneNumber } }, PRIVACY_MEX_IDS.ADD_MULTI_ACCOUNT, 'xwa2_add_multi_account_link'),
+        revokeMultiAccount: (accountJid) => mex({ account_jid: accountJid }, PRIVACY_MEX_IDS.MULTI_ACCOUNT_REVOKE, 'xwa2_multi_account_revoke'),
+        addTrustedDevice: (deviceId, deviceName) => mex({ device_id: deviceId, device_name: deviceName }, PRIVACY_MEX_IDS.ADD_TRUSTED_DEVICE, 'xwa2_add_trusted_device'),
+        getTrustedDevices: () => mex({}, PRIVACY_MEX_IDS.GET_TRUSTED_DEVICES, 'xwa2_get_trusted_devices'),
+        untrustTrustedDevice: (deviceId, reason = 'USER_INITIATED') => mex({ device_id: deviceId, reason }, PRIVACY_MEX_IDS.UNTRUST_DEVICE, 'xwa2_untrust_trusted_device'),
+        deleteTrustedDevice: (deviceId) => mex({ device_id: deviceId }, PRIVACY_MEX_IDS.DELETE_TRUSTED_DEVICE, 'xwa2_delete_trusted_device'),
+        fetchMobileConfig: (apiVersion = 0, epRefreshId = 0, flags = '') => mex({ api_version: apiVersion, ep_refresh_id: epRefreshId, flags }, PRIVACY_MEX_IDS.MOBILE_CONFIG_FETCH, 'xwa2_mobile_config_fetch'),
+        linkedProfilesSet: (profiles) => mex({ profiles: profiles.map((p) => ({ type: p.type, ...(p.vid ? { vid: p.vid } : p.username ? { username: p.username } : {}) })) }, PRIVACY_MEX_IDS.LINKED_PROFILES_SET, 'xwa2_linked_profiles_set'),
+        linkedProfilesRemove: (types) => mex({ profiles: types.map((type) => ({ type })) }, PRIVACY_MEX_IDS.LINKED_PROFILES_REMOVE, 'xwa2_linked_profiles_remove'),
+        linkedProfilesUpdate: (profiles) => mex({ profiles: profiles.map(({ type, showOnProfile }) => ({ type, show_on_profile: showOnProfile })) }, PRIVACY_MEX_IDS.LINKED_PROFILES_UPDATE, 'xwa2_linked_profiles_update'),
+        migrateBlocklistLid: (jids, dhash = '', dirtyAck = true) => mex({ input: { blocklist: jids.map((jid) => ({ jid })), dhash, dirty_ack: dirtyAck } }, PRIVACY_MEX_IDS.MIGRATE_BLOCKLIST_LID, 'xwa2_migrate_blocklist_lid')
+    };
+
+    // ── Username lookups ─────────────────────────────────────────────────────
+    const usernameApi = {
+        findUserByUsername: async (username, pin) => {
+            const usync = new USyncQuery().withContactProtocol();
+            const user = new USyncUser().withUsername(username);
+            if (pin) user.withUsernameKey(pin);
+            usync.withUser(user);
+            const result = await sock.executeUSyncQuery(usync);
+            if (!result?.list?.length) return null;
+            const entry = result.list[0];
+            return { jid: entry.id, contact: entry.contact ?? false };
+        },
+        fetchContactUsernames: async (...jids) => {
+            const usync = new USyncQuery().withUsernameProtocol();
+            for (const jid of jids) usync.withUser(new USyncUser().withId(jid));
+            const result = await sock.executeUSyncQuery(usync);
+            return result?.list ?? [];
+        },
+        checkUsernameMulti: (usernames) => mex({ usernames }, USERNAME_EXTRA_QUERY_IDS.CHECK_MULTI, 'xwa2_username_check_multi'),
+        getUsernameRecommendations: (source = null) => mex(source ? { source } : {}, USERNAME_EXTRA_QUERY_IDS.GET_RECOMMENDATIONS, 'xwa2_username_get_recommendations')
+    };
+
+    // ── AI groups ────────────────────────────────────────────────────────────
+    const groupQuery = sock.groupQuery;
+    const botJid = (botUser) => `${botUser}@bot`;
+    const aiGroupApi = groupQuery ? {
+        aiGroupMetadata: async (jid) => extractAIGroupMetadata(await groupQuery(jid, 'get', [{ tag: 'query', attrs: { request: 'interactive' } }])),
+        aiGroupCreate: async (subject, participants = [], options = {}) => {
+            const { autoAddBot = true, botUser = DEFAULT_AI_BOT } = options;
+            const result = await groupQuery('@g.us', 'set', [{
+                tag: 'create',
+                attrs: { subject, key: generateMessageIDV2() },
+                content: participants.map((jid) => ({ tag: 'participant', attrs: { jid } }))
+            }]);
+            const metadata = extractAIGroupMetadata(result);
+            if (autoAddBot !== false && metadata?.id) {
+                try {
+                    await groupQuery(metadata.id, 'set', [{ tag: 'add', attrs: {}, content: [{ tag: 'participant', attrs: { jid: botJid(botUser) } }] }]);
+                } catch (err) {
+                    logger?.warn?.({ err, jid: metadata.id }, 'failed to add the AI bot after group creation');
+                }
+            }
+            return metadata;
+        },
+        aiGroupAddBot: async (jid, botUser = DEFAULT_AI_BOT) => participantResults(await groupQuery(jid, 'set', [{ tag: 'add', attrs: {}, content: [{ tag: 'participant', attrs: { jid: botJid(botUser) } }] }]), 'add'),
+        aiGroupParticipantsUpdate: async (jid, participants, action) => participantResults(await groupQuery(jid, 'set', [{ tag: action, attrs: {}, content: participants.map((p) => ({ tag: 'participant', attrs: { jid: p } })) }]), action),
+        aiGroupLeave: (id) => groupQuery('@g.us', 'set', [{ tag: 'leave', attrs: {}, content: [{ tag: 'group', attrs: { id } }] }]),
+        aiGroupUpdateSubject: (jid, subject) => groupQuery(jid, 'set', [{ tag: 'subject', attrs: {}, content: Buffer.from(subject, 'utf-8') }]),
+        aiGroupInviteCode: async (jid) => getBinaryNodeChild(await groupQuery(jid, 'get', [{ tag: 'invite', attrs: {} }]), 'invite')?.attrs.code,
+        aiGroupRevokeInvite: async (jid) => getBinaryNodeChild(await groupQuery(jid, 'set', [{ tag: 'invite', attrs: {} }]), 'invite')?.attrs.code,
+        aiGroupAcceptInvite: async (code) => getBinaryNodeChild(await groupQuery('@g.us', 'set', [{ tag: 'invite', attrs: { code } }]), 'group')?.attrs.jid,
+        aiGroupSettingUpdate: (jid, setting) => groupQuery(jid, 'set', [{ tag: setting, attrs: {} }]),
+        aiGroupToggleEphemeral: (jid, expiration) => groupQuery(jid, 'set', [expiration ? { tag: 'ephemeral', attrs: { expiration: String(expiration) } } : { tag: 'not_ephemeral', attrs: {} }])
+    } : {};
+
+    // ── Reports ──────────────────────────────────────────────────────────────
+    const resolveToPN = async (jid) => {
+        if (!isLidUser(jid)) return jidNormalizedUser(jid);
+        const pn = await signalRepository?.lidMapping?.getPNForLID?.(jid);
+        if (!pn) throw new Error(`no phone number found for LID ${jid}`);
+        return jidNormalizedUser(pn);
+    };
+    const parseReport = (result) => {
+        if (!result) return { success: false, error: 'empty response' };
+        if (result.attrs?.type === 'error') {
+            const err = getBinaryNodeChild(result, 'error');
+            return { success: false, error: `report error ${err?.attrs?.code ?? ''}`.trim() };
+        }
+        const reportId = getBinaryNodeChild(result, 'report')?.attrs?.id;
+        return reportId ? { success: true, reportId: String(reportId) } : { success: result.attrs?.type === 'result' };
+    };
+    const simpleReport = (jid, messageKeys = []) => query({
+        tag: 'iq',
+        attrs: { type: 'set', xmlns: 'spam', to: S_WHATSAPP_NET },
+        content: [{
+            tag: 'report',
+            attrs: { jid, type: 'spam' },
+            content: (messageKeys || []).map((key) => ({ tag: 'message', attrs: { id: key.id || key, ...(key.fromMe ? {} : { from: jid }) } }))
+        }]
+    });
+    const wReport = async (node, waitForAckMs) => {
+        try {
+            await query(node, waitForAckMs);
+            return true;
+        } catch (err) {
+            const code = err?.output?.statusCode || err?.statusCode;
+            if (code === 408 || err?.message?.toLowerCase?.().includes('timed out')) return false;
+            throw err;
+        }
+    };
+    const reportUser = async (jid, reason = 'spam', waitForAckMs = 5000) => {
+        const pn = await resolveToPN(jid);
+        return wReport({ tag: 'iq', attrs: { id: generateMessageTag(), xmlns: 'w:report', to: S_WHATSAPP_NET, type: 'set' }, content: [{ tag: 'user', attrs: { jid: pn, reason: String(REPORT_REASON_CODES[reason] ?? 1) } }] }, waitForAckMs);
+    };
+    const reportApi = {
+        reportUser,
+        reportMessage: async (jid, messageId, reason = 'spam', participantJid, waitForAckMs = 5000) => {
+            await resolveToPN(jid);
+            const participant = participantJid ? await resolveToPN(participantJid) : undefined;
+            const attrs = { id: String(messageId), reason: String(REPORT_REASON_CODES[reason] ?? 1), ...(participant ? { participant } : {}) };
+            return wReport({ tag: 'iq', attrs: { id: generateMessageTag(), xmlns: 'w:report', to: S_WHATSAPP_NET, type: 'set' }, content: [{ tag: 'message', attrs }] }, waitForAckMs);
+        },
+        reportContact: async (jid, messageKeys = []) => {
+            if (!isPnUser(jid) && !isLidUser(jid)) throw new Error('reportContact requires a valid contact JID');
+            return parseReport(await simpleReport(await resolveToPN(jid), messageKeys));
+        },
+        reportGroup: async (jid, messageKeys = [], options = {}) => {
+            if (!isJidGroup(jid)) throw new Error('reportGroup requires a valid group JID');
+            const parsed = parseReport(await simpleReport(jid, messageKeys));
+            if (parsed.success && options.leave !== false) {
+                try {
+                    await query({ tag: 'iq', attrs: { type: 'set', xmlns: 'w:g2', to: '@g.us' }, content: [{ tag: 'leave', attrs: {}, content: [{ tag: 'group', attrs: { id: jid } }] }] });
+                } catch (err) {
+                    logger?.warn?.({ jid, err: err?.message }, 'could not leave the group after reporting it');
+                }
+            }
+            return parsed;
+        },
+        // Sends one report by default. Repeating a report adds nothing and can look abusive; opt in with maxAttempts.
+        reportAndBlockUser: async (jid, reason = 'spam', options = {}) => {
+            const { waitForAckMs = 5000, maxAttempts = 1, delayMs = 1500, block = true } = options;
+            const pn = await resolveToPN(jid);
+            let attempts = 0;
+            while (attempts < Math.max(1, maxAttempts)) {
+                await reportUser(pn, reason, waitForAckMs);
+                attempts++;
+                if (attempts < maxAttempts) await new Promise((r) => setTimeout(r, delayMs));
+            }
+            if (block && typeof sock.updateBlockStatus === 'function') await sock.updateBlockStatus(pn, 'block');
+            return { attempts, blocked: !!(block && sock.updateBlockStatus) };
+        },
+        REPORT_REASON_CODES
+    };
+
+    // ── Newsletter status aliases (our implementations live in Utils/newsletter-status.js) ──
+    const statusApi = {};
+    if (sock.sendNewsletterStatus) statusApi.newsletterSendStatus = (jid, content, options) => sock.sendNewsletterStatus(jid, content, options);
+    if (sock.sendNewsletterStatusReaction) statusApi.newsletterReactStatus = (jid, parentServerId, reaction, options) => sock.sendNewsletterStatusReaction(jid, parentServerId, reaction, options);
+    if (sock.revokeNewsletterStatus) statusApi.newsletterRevokeStatus = (jid, statusId, options) => sock.revokeNewsletterStatus(jid, statusId, options);
+    if (sock.getNewsletterStatuses) statusApi.newsletterFetchStatus = (jid, options) => sock.getNewsletterStatuses(jid, options);
+    if (sock.getNewsletterStatusUpdates) statusApi.newsletterFetchStatusUpdates = (jid, options) => sock.getNewsletterStatusUpdates(jid, options);
+
+    for (const api of [accountApi, usernameApi, aiGroupApi, reportApi, statusApi]) {
+        for (const [name, fn] of Object.entries(api)) {
+            if (!(name in sock)) sock[name] = fn;
+        }
+    }
+    return sock;
+};

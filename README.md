@@ -6380,3 +6380,38 @@ If WhatsApp returns `DisconnectReason.loggedOut`, delete the invalid local sessi
 ## License and attribution
 
 Review the repository's [`LICENSE`](./LICENSE), [`NOTICE.md`](./NOTICE.md), and [`EXPERIMENTAL.md`](./EXPERIMENTAL.md) before redistribution or production use. Required third-party copyright and license notices are preserved in the repository. This rabbitxmd project is independently maintained; it is not the official distribution of the compatibility-named package namespace.
+
+## Extra helpers
+
+These are added to every socket by `src/Socket/extras.js`.
+
+```js
+// Account and trusted devices
+await sock.getTrustedDevices()
+await sock.addTrustedDevice(deviceId, 'My laptop')
+await sock.untrustTrustedDevice(deviceId)
+await sock.deleteTrustedDevice(deviceId)
+await sock.linkedProfilesSet([{ type: 'INSTAGRAM', username: 'name' }])
+
+// Usernames
+await sock.findUserByUsername('name', pin)
+await sock.fetchContactUsernames(jid1, jid2)
+await sock.checkUsernameMulti(['a', 'b'])
+await sock.getUsernameRecommendations()
+
+// AI groups
+const group = await sock.aiGroupCreate('Subject', [jid], { autoAddBot: true })
+await sock.aiGroupAddBot(group.id)
+await sock.aiGroupInviteCode(group.id)
+
+// Reports (one report per call by default)
+await sock.reportUser(jid, 'spam')            // spam | harassment | impersonation | scam | other
+await sock.reportMessage(jid, messageId, 'scam')
+await sock.reportAndBlockUser(jid, 'spam')
+
+// Newsletter statuses (aliases of sendNewsletterStatus and friends)
+await sock.newsletterSendStatus(newsletterJid, { text: 'hello' })
+await sock.newsletterFetchStatus(newsletterJid, { count: 20 })
+```
+
+These calls use WhatsApp endpoints that were ported from another fork and have not been tested against the live server.
