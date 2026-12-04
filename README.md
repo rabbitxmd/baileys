@@ -6404,10 +6404,11 @@ const group = await sock.aiGroupCreate('Subject', [jid], { autoAddBot: true })
 await sock.aiGroupAddBot(group.id)
 await sock.aiGroupInviteCode(group.id)
 
-// Reports (one report per call by default)
+// Reports (same behaviour as upstream: reportAndBlockUser sends the report 4 times)
 await sock.reportUser(jid, 'spam')            // spam | harassment | impersonation | scam | other
 await sock.reportMessage(jid, messageId, 'scam')
-await sock.reportAndBlockUser(jid, 'spam')
+await sock.reportAndBlockUser(jid, 'spam')       // { maxAttempts, delayMs } to change
+await sock.reportSpamTagged(jid)                 // tag-based report from stored reporting tags
 
 // Newsletter statuses (aliases of sendNewsletterStatus and friends)
 await sock.newsletterSendStatus(newsletterJid, { text: 'hello' })

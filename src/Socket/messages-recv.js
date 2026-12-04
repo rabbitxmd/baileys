@@ -5,6 +5,9 @@ import { randomBytes } from 'crypto';
 import { proto } from '../../WAProto/index.js';
 import { DEFAULT_CACHE_TTLS, DEFAULT_CONNECTION_CONFIG, KEY_BUNDLE_TYPE, MIN_PREKEY_COUNT, PLACEHOLDER_MAX_AGE_SECONDS, STATUS_EXPIRY_SECONDS } from '../Defaults/index.js';
 import { ReachoutTimelockEnforcementType, WAMessageStatus, WAMessageStubType } from '../Types/index.js';
+import { createReportingInfoStore } from '../Store/reporting-info-store.js';
+import { extractMessageText, extractReportingInfoFromStanza } from '../Utils/spam-report-utils.js';
+import { getContentType } from '../Utils/messages.js';
 import { ACCOUNT_RESTRICTED_TEXT, aesDecryptCTR, aesEncryptGCM, cleanMessage, Curve, decodeMediaRetryNode, decodeMessageNode, decryptMessageNode, delay, derivePairingCodeKey, encodeBigEndian, encodeSignedDeviceIdentity, extractAddressingContext, extractE2ESessionFromRetryReceipt, getCallStatusFromNode, getHistoryMsg, getNextPreKeys, getStatusFromReceiptType, handleIdentityChange, hkdf, isGroupStatusStanza, MISSING_KEYS_ERROR_TEXT, NACK_REASONS, NO_MESSAGE_FOUND_ERROR_TEXT, RETRYABLE_ACK_CODES, RetryReason, SERVER_ERROR_CODES, parseUsernameNotification, toNumber, unixTimestampSeconds, wrapGroupStatusMessage, xmppPreKey, xmppSignedPreKey } from '../Utils/index.js';
 import { makeMutex } from '../Utils/make-mutex.js';
 import { makeOfflineNodeProcessor } from '../Utils/offline-node-processor.js';
@@ -1296,6 +1299,32 @@ export const makeMessagesRecvSocket = (config) => {
             await sendMessageAck(node).catch(ackErr => logger.error({ ackErr }, 'failed to ack notification'));
         }
     };
+    const storeReportingInfo = (node, msg, author) => {
+        if (msg.key.fromMe)
+            return;
+        try {
+            const info = extractReportingInfoFromStanza(node);
+            if (!info)
+                return;
+            const senderJid = msg.key.participant || author || msg.key.remoteJid;
+            const contentType = msg.message ? getContentType(msg.message) : undefined;
+            (config.reportingInfoStore ??= createReportingInfoStore()).add(senderJid, {
+                stanzaId: info.stanzaId,
+                timestamp: info.timestamp || Number(msg.messageTimestamp) || 0,
+                reportingTag: info.reportingTag,
+                reportingToken: info.reportingToken,
+                tokenVersion: info.tokenVersion,
+                validationPolicy: info.validationPolicy,
+                text: extractMessageText(msg),
+                pushName: msg.pushName || node.attrs?.notify || '',
+                messageType: contentType === 'conversation' || contentType === 'extendedTextMessage' ? 'text' : contentType || 'text',
+                fromJid: senderJid
+            });
+        }
+        catch (storeErr) {
+            logger.warn({ err: storeErr, key: msg.key }, 'failed to store reporting_tag');
+        }
+    };
     const handleMessage = async (node) => {
         const encNode = getBinaryNodeChild(node, 'enc');
 
@@ -1479,6 +1508,7 @@ export const makeMessagesRecvSocket = (config) => {
                         logger.debug({ key: msg.key }, 'processed newsletter message without receipts');
                     }
                 }
+                storeReportingInfo(node, msg, author);
                 cleanMessage(msg, authState.creds.me.id, authState.creds.me.lid);
                 await upsertMessage(msg, node.attrs.offline ? 'append' : 'notify');
             });
@@ -1660,6 +1690,7 @@ export const makeMessagesRecvSocket = (config) => {
             msg.message = { groupStatusMessageV2: { message: {} } };
             msg.messageStubParameters = ['group_status_stanza'];
             await sendMessageAck(node);
+            storeReportingInfo(node, msg, author);
             cleanMessage(msg, authState.creds.me.id, authState.creds.me.lid);
             await upsertMessage(msg, node.attrs.offline ? 'append' : 'notify');
         }
