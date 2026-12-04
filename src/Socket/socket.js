@@ -7,7 +7,7 @@ import { proto } from '../../WAProto/index.js';
 import { DEF_CALLBACK_PREFIX, DEF_TAG_PREFIX, INITIAL_PREKEY_COUNT, MIN_PREKEY_COUNT, NOISE_WA_HEADER, PROCESSABLE_HISTORY_TYPES, TimeMs, UPLOAD_TIMEOUT, PAIRING_RESPONSE_GRACE_MS } from '../Defaults/index.js';
 import { NewChatMessageCappingStatusType, QueryIds, ReachoutTimelockEnforcementType } from '../Types/index.js';
 import { DisconnectReason, XWAPaths } from '../Types/index.js';
-import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getCompanionPlatformId, getErrorCodeFromStreamError, getNextPreKeysNode, makeEventBuffer, makeNoiseHandler, promiseTimeout, signedKeyPair, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../Utils/index.js';
+import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getCompanionPlatformId, getErrorCodeFromStreamError, getNextPreKeysNode, makeEventBuffer, makeNoiseHandler, promiseTimeout, sanitizeBrowser, signedKeyPair, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../Utils/index.js';
 import { assertNodeErrorFree, binaryNodeToString, encodeBinaryNode, getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildren, isLidUser, jidDecode, jidEncode, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { BinaryInfo } from '../WAM/BinaryInfo.js';
 import { USyncQuery, USyncUser } from '../WAUSync/index.js';
@@ -15,7 +15,9 @@ import { WebSocketClient } from './Client/index.js';
 import { executeWMexQuery } from './mex.js';
 
 export const makeSocket = (config) => {
-    const { waWebSocketUrl, connectTimeoutMs, logger, keepAliveIntervalMs, browser, auth: authState, printQRInTerminal, defaultQueryTimeoutMs, transactionOpts, qrTimeout, pairingCodeTimeoutMs, makeSignalRepository } = config;
+    const { waWebSocketUrl, connectTimeoutMs, logger, keepAliveIntervalMs, browser: configuredBrowser, auth: authState, printQRInTerminal, defaultQueryTimeoutMs, transactionOpts, qrTimeout, pairingCodeTimeoutMs, makeSignalRepository } = config;
+    const browser = sanitizeBrowser(configuredBrowser);
+    config.browser = browser;
     const publicWAMBuffer = new BinaryInfo();
     let serverTimeOffsetMs = 0;
     const uqTagId = generateMdTagPrefix();
@@ -332,6 +334,33 @@ export const makeSocket = (config) => {
     let qrTimer;
     let closed = false;
     const socketEndHandlers = [];
+    let connectionReady = false;
+    const connectionReadyWaiters = new Set();
+    const markConnectionReady = () => {
+        connectionReady = true;
+        for (const waiter of connectionReadyWaiters) {
+            waiter.resolve();
+        }
+        connectionReadyWaiters.clear();
+    };
+    const failConnectionReady = error => {
+        const reason = error || new Boom('Connection Closed', { statusCode: DisconnectReason.connectionClosed });
+        for (const waiter of connectionReadyWaiters) {
+            waiter.reject(reason);
+        }
+        connectionReadyWaiters.clear();
+    };
+    const waitForConnectionReady = () => {
+        if (connectionReady) {
+            return Promise.resolve();
+        }
+        if (closed) {
+            return Promise.reject(new Boom('Connection Closed', { statusCode: DisconnectReason.connectionClosed }));
+        }
+        return new Promise((resolve, reject) => {
+            connectionReadyWaiters.add({ resolve, reject });
+        });
+    };
 
     const onUnexpectedError = (err, msg) => {
         logger.error({ err }, `unexpected error in '${msg}'`);
@@ -374,7 +403,10 @@ export const makeSocket = (config) => {
         logger.trace({ handshake }, 'handshake recv from WA');
         const keyEnc = noise.processHandshake(handshake, creds.noiseKey);
         let node;
-        if (!creds.me) {
+        // requestPairingCode persists me + pairingCode before the server accepts it.
+        // Reconnecting after a failed attempt must register again, not log in.
+        const pendingPairingCode = !creds.registered && Boolean(creds.me && creds.pairingCode);
+        if (!creds.me || pendingPairingCode) {
             node = generateRegistrationNode(creds, config);
             logger.info({ node }, 'not logged in, attempting registration...');
         }
@@ -391,6 +423,7 @@ export const makeSocket = (config) => {
         }).finish());
         await noise.finishInit();
         startKeepAliveRequest();
+        markConnectionReady();
     };
     const getAvailablePreKeysOnServer = async () => {
         const result = await query({
@@ -532,6 +565,7 @@ export const makeSocket = (config) => {
             return;
         }
         closed = true;
+        failConnectionReady(error);
         logger.info({ trace: error?.stack }, error ? 'connection errored' : 'connection closed');
         clearInterval(keepAliveReq);
         clearTimeout(qrTimer);
@@ -672,6 +706,10 @@ export const makeSocket = (config) => {
     const abortPendingPairing = cancelPairingCode;
     socketEndHandlers.push(() => clearPendingPairing());
     const requestPairingCode = async (phoneNumber, customPairingCode) => {
+        // The WebSocket can be open before the Noise handshake finishes. Sending
+        // companion_hello in that window goes out before transport encryption is
+        // ready, so WhatsApp drops it and the code never reaches the phone.
+        await waitForConnectionReady();
         if (pendingPairing) {
             const secondsLeft = Math.max(0, Math.ceil((pendingPairing.expiresAt - Date.now()) / 1000));
             throw new Boom('a pairing code is already pending; finish it, wait for it to expire, or call cancelPairingCode()', {
@@ -826,6 +864,7 @@ export const makeSocket = (config) => {
     ws.on('CB:xmlstreamend', () => void end(new Boom('Connection Terminated by Server', { statusCode: DisconnectReason.connectionClosed })));
 
     ws.on('CB:iq,type:set,pair-device', async (stanza) => {
+        markConnectionReady();
         const iq = {
             tag: 'iq',
             attrs: {
@@ -878,6 +917,7 @@ export const makeSocket = (config) => {
     });
 
     ws.on('CB:success', async (node) => {
+        markConnectionReady();
         try {
             updateServerTimeOffset(node);
             await uploadPreKeysToServerIfRequired();

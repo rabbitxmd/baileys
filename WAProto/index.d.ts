@@ -8054,6 +8054,7 @@ export namespace proto {
             videoContentUrl?: (string|null);
             musicMetadata?: (proto.IEmbeddedMusic|null);
             paymentExtendedMetadata?: (proto.Message.IPaymentExtendedMetadata|null);
+            canonicalUrl?: (string|null);
         }
 
         class ExtendedTextMessage implements IExtendedTextMessage {
@@ -8090,6 +8091,8 @@ export namespace proto {
             public videoContentUrl?: (string|null);
             public musicMetadata?: (proto.IEmbeddedMusic|null);
             public paymentExtendedMetadata?: (proto.Message.IPaymentExtendedMetadata|null);
+            public canonicalUrl?: (string|null);
+            public _canonicalUrl?: "canonicalUrl";
             public static create(properties?: proto.Message.IExtendedTextMessage): proto.Message.ExtendedTextMessage;
             public static encode(m: proto.Message.IExtendedTextMessage, w?: $protobuf.Writer): $protobuf.Writer;
             public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.ExtendedTextMessage;
@@ -19285,6 +19288,7 @@ export namespace proto {
         NODE_IDENTITY_TYPE_VCEK_HASH = 1,
         NODE_IDENTITY_TYPE_CHIP_ID = 2
     }
+
 
     interface IReportingTokenInfo {
         reportingTagTimestamp?: (number|Long|null);

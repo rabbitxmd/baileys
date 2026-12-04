@@ -55673,6 +55673,7 @@ export const proto = $root.proto = (() => {
             ExtendedTextMessage.prototype.videoContentUrl = null;
             ExtendedTextMessage.prototype.musicMetadata = null;
             ExtendedTextMessage.prototype.paymentExtendedMetadata = null;
+            ExtendedTextMessage.prototype.canonicalUrl = null;
 
             let $oneOfFields;
 
@@ -55862,6 +55863,11 @@ export const proto = $root.proto = (() => {
                 set: $util.oneOfSetter($oneOfFields)
             });
 
+            Object.defineProperty(ExtendedTextMessage.prototype, "_canonicalUrl", {
+                get: $util.oneOfGetter($oneOfFields = ["canonicalUrl"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
             ExtendedTextMessage.create = function create(properties) {
                 return new ExtendedTextMessage(properties);
             };
@@ -55935,6 +55941,8 @@ export const proto = $root.proto = (() => {
                     $root.proto.EmbeddedMusic.encode(m.musicMetadata, w.uint32(306).fork()).ldelim();
                 if (m.paymentExtendedMetadata != null && Object.hasOwnProperty.call(m, "paymentExtendedMetadata"))
                     $root.proto.Message.PaymentExtendedMetadata.encode(m.paymentExtendedMetadata, w.uint32(314).fork()).ldelim();
+                if (m.canonicalUrl != null && Object.hasOwnProperty.call(m, "canonicalUrl"))
+                    w.uint32(34).string(m.canonicalUrl);
                 return w;
             };
 
@@ -56081,6 +56089,10 @@ export const proto = $root.proto = (() => {
                             m.paymentExtendedMetadata = $root.proto.Message.PaymentExtendedMetadata.decode(r, r.uint32(), undefined, n + 1);
                             break;
                         }
+                    case 4: {
+                                m.canonicalUrl = r.string();
+                                break;
+                    }
                     default:
                         r.skipType(t & 7, n);
                         break;
@@ -56342,6 +56354,9 @@ export const proto = $root.proto = (() => {
                         throw TypeError(".proto.Message.ExtendedTextMessage.paymentExtendedMetadata: object expected");
                     m.paymentExtendedMetadata = $root.proto.Message.PaymentExtendedMetadata.fromObject(d.paymentExtendedMetadata, n + 1);
                 }
+                if (d.canonicalUrl != null) {
+                    m.canonicalUrl = String(d.canonicalUrl);
+                }
                 return m;
             };
 
@@ -56515,6 +56530,11 @@ export const proto = $root.proto = (() => {
                     d.paymentExtendedMetadata = $root.proto.Message.PaymentExtendedMetadata.toObject(m.paymentExtendedMetadata, o);
                     if (o.oneofs)
                         d._paymentExtendedMetadata = "paymentExtendedMetadata";
+                }
+                if (m.canonicalUrl != null && m.hasOwnProperty("canonicalUrl")) {
+                    d.canonicalUrl = m.canonicalUrl;
+                    if (o.oneofs)
+                        d._canonicalUrl = "canonicalUrl";
                 }
                 return d;
             };
