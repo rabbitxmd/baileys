@@ -7783,6 +7783,7 @@ export const proto = $root.proto = (() => {
             values[valuesById[94] = "AI_RICH_RESPONSE_A2UI_CARDS_ENABLED"] = 94;
             values[valuesById[95] = "AI_RICH_RESPONSE_READ_ALOUD_LENGTH_APPROXIMATION_ENABLED"] = 95;
             values[valuesById[96] = "AI_RICH_RESPONSE_READ_ALOUD_ACTION_TRAY_ENABLED"] = 96;
+            values[valuesById[97] = "RICH_RESPONSE_SIDE_BY_SIDE_PARALLEL_STREAMING"] = 97;
             return values;
         })();
 
@@ -75379,6 +75380,7 @@ export const proto = $root.proto = (() => {
             ProtocolMessage.prototype.groupRootKeyShare = null;
             ProtocolMessage.prototype.messageEditDisplayType = null;
             ProtocolMessage.prototype.draftMessageSync = null;
+            ProtocolMessage.prototype.companionRecoveryKeyDistribution = null;
             let $oneOfFields;
 
             // Virtual OneOf for proto3 optional field
@@ -75599,6 +75601,11 @@ export const proto = $root.proto = (() => {
                 set: $util.oneOfSetter($oneOfFields)
             });
 
+            Object.defineProperty(ProtocolMessage.prototype, "_companionRecoveryKeyDistribution", {
+                get: $util.oneOfGetter($oneOfFields = ["companionRecoveryKeyDistribution"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
             ProtocolMessage.create = function create(properties) {
                 return new ProtocolMessage(properties);
             };
@@ -75686,6 +75693,8 @@ export const proto = $root.proto = (() => {
                     w.uint32(336).int32(m.messageEditDisplayType);
                 if (m.draftMessageSync != null && Object.hasOwnProperty.call(m, "draftMessageSync"))
                     $root.proto.DraftMessageSync.encode(m.draftMessageSync, w.uint32(346).fork()).ldelim();
+                if (m.companionRecoveryKeyDistribution != null && Object.hasOwnProperty.call(m, "companionRecoveryKeyDistribution"))
+                    $root.proto.Message.CompanionRecoveryKeyDistribution.encode(m.companionRecoveryKeyDistribution, w.uint32(354).fork()).ldelim();
                 return w;
             };
 
@@ -75860,6 +75869,10 @@ export const proto = $root.proto = (() => {
                             m.draftMessageSync = $root.proto.DraftMessageSync.decode(r, r.uint32(), undefined, n + 1);
                             break;
                         }
+                    case 44: {
+                                m.companionRecoveryKeyDistribution = $root.proto.Message.CompanionRecoveryKeyDistribution.decode(r, r.uint32(), undefined, n + 1);
+                                break;
+                    }
                     default:
                         r.skipType(t & 7, n);
                         break;
@@ -76200,6 +76213,11 @@ export const proto = $root.proto = (() => {
                         throw TypeError(".proto.draftMessageSync: object expected");
                     m.draftMessageSync = $root.proto.DraftMessageSync.fromObject(d.draftMessageSync, n + 1);
                 }
+                if (d.companionRecoveryKeyDistribution != null) {
+                    if (typeof d.companionRecoveryKeyDistribution !== "object")
+                        throw TypeError(".proto.Message.ProtocolMessage.companionRecoveryKeyDistribution: object expected");
+                    m.companionRecoveryKeyDistribution = $root.proto.Message.CompanionRecoveryKeyDistribution.fromObject(d.companionRecoveryKeyDistribution, n + 1);
+                }
                 return m;
             };
 
@@ -76409,6 +76427,11 @@ export const proto = $root.proto = (() => {
                     if (o.oneofs)
                         d._draftMessageSync = "draftMessageSync";
                 }
+                if (m.companionRecoveryKeyDistribution != null && m.hasOwnProperty("companionRecoveryKeyDistribution")) {
+                    d.companionRecoveryKeyDistribution = $root.proto.Message.CompanionRecoveryKeyDistribution.toObject(m.companionRecoveryKeyDistribution, o);
+                    if (o.oneofs)
+                        d._companionRecoveryKeyDistribution = "companionRecoveryKeyDistribution";
+                }
                 return d;
             };
 
@@ -76464,6 +76487,7 @@ export const proto = $root.proto = (() => {
                 values[valuesById[43] = "MEMBERSHIP_FORM_KEY_FINGERPRINT_VERIFICATION"] = 43;
                 values[valuesById[44] = "GROUP_ROOT_KEY_SHARE"] = 44;
                 values[valuesById[45] = "DRAFT_MESSAGE_SYNC"] = 45;
+                values[valuesById[46] = "COMPANION_RECOVERY_KEY_DISTRIBUTION"] = 46;
                 return values;
             })();
 
@@ -85717,6 +85741,277 @@ export const proto = $root.proto = (() => {
             return VpcRequestMessage;
         })();
 
+        Message.ChatModeFutureProof = (function() {
+            
+            function ChatModeFutureProof(p) {
+                if (p)
+                    for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                        if (p[ks[i]] != null && ks[i] !== "__proto__")
+                            this[ks[i]] = p[ks[i]];
+            }
+        
+            ChatModeFutureProof.prototype.chatMode = null;
+        
+            let $oneOfFields;
+        
+            Object.defineProperty(ChatModeFutureProof.prototype, "_chatMode", {
+                get: $util.oneOfGetter($oneOfFields = ["chatMode"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+        
+            ChatModeFutureProof.create = function create(properties) {
+                return new ChatModeFutureProof(properties);
+            };
+        
+            ChatModeFutureProof.encode = function encode(m, w) {
+                if (!w)
+                    w = $Writer.create();
+                if (m.chatMode != null && Object.hasOwnProperty.call(m, "chatMode"))
+                    w.uint32(8).int32(m.chatMode);
+                return w;
+            };
+        
+            ChatModeFutureProof.decode = function decode(r, l, e, n) {
+                if (!(r instanceof $Reader))
+                    r = $Reader.create(r);
+                if (n === undefined)
+                    n = 0;
+                if (n > $Reader.recursionLimit)
+                    throw Error("maximum nesting depth exceeded");
+                var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.Message.ChatModeFutureProof();
+                while (r.pos < c) {
+                    var t = r.uint32();
+                    if (t === e)
+                        break;
+                    switch (t >>> 3) {
+                    case 1: {
+                                m.chatMode = r.int32();
+                                break;
+                    }
+                    default:
+                        r.skipType(t & 7, n);
+                        break;
+                    }
+                }
+                return m;
+            };
+        
+            ChatModeFutureProof.fromObject = function fromObject(d, n) {
+                if (d instanceof $root.proto.Message.ChatModeFutureProof)
+                    return d;
+                if (n === undefined)
+                    n = 0;
+                if (n > $util.recursionLimit)
+                    throw Error("maximum nesting depth exceeded");
+                var m = new $root.proto.Message.ChatModeFutureProof();
+                switch (d.chatMode) {
+                default:
+                    if (typeof d.chatMode === "number") {
+                        m.chatMode = d.chatMode;
+                        break;
+                    }
+                    break;
+                case "NOTIFIED":
+                case 0:
+                    m.chatMode = 0;
+                    break;
+                case "READ_ONLY":
+                case 1:
+                    m.chatMode = 1;
+                    break;
+                case "BLOCKED":
+                case 2:
+                    m.chatMode = 2;
+                    break;
+                }
+                return m;
+            };
+        
+            ChatModeFutureProof.toObject = function toObject(m, o) {
+                if (!o)
+                    o = {};
+                var d = {};
+                if (m.chatMode != null && m.hasOwnProperty("chatMode")) {
+                    d.chatMode = o.enums === String ? $root.proto.Message.ChatModeFutureProof.ChatMode[m.chatMode] === undefined ? m.chatMode : $root.proto.Message.ChatModeFutureProof.ChatMode[m.chatMode] : m.chatMode;
+                    if (o.oneofs)
+                        d._chatMode = "chatMode";
+                }
+                return d;
+            };
+        
+            ChatModeFutureProof.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+        
+            ChatModeFutureProof.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/proto.Message.ChatModeFutureProof";
+            };
+        
+            ChatModeFutureProof.ChatMode = (function() {
+                const valuesById = {}, values = Object.create(valuesById);
+                values[valuesById[0] = "NOTIFIED"] = 0;
+                values[valuesById[1] = "READ_ONLY"] = 1;
+                values[valuesById[2] = "BLOCKED"] = 2;
+                return values;
+            })();
+
+            return ChatModeFutureProof;
+        })();
+
+        Message.CompanionRecoveryKeyDistribution = (function() {
+            
+            function CompanionRecoveryKeyDistribution(p) {
+                if (p)
+                    for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                        if (p[ks[i]] != null && ks[i] !== "__proto__")
+                            this[ks[i]] = p[ks[i]];
+            }
+        
+            CompanionRecoveryKeyDistribution.prototype.primaryRecoveryPubKey = null;
+            CompanionRecoveryKeyDistribution.prototype.recoveryKeyDistributionTimestamp = null;
+            CompanionRecoveryKeyDistribution.prototype.primaryRecoveryKemPubKey = null;
+        
+            let $oneOfFields;
+        
+            Object.defineProperty(CompanionRecoveryKeyDistribution.prototype, "_primaryRecoveryPubKey", {
+                get: $util.oneOfGetter($oneOfFields = ["primaryRecoveryPubKey"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+        
+            Object.defineProperty(CompanionRecoveryKeyDistribution.prototype, "_recoveryKeyDistributionTimestamp", {
+                get: $util.oneOfGetter($oneOfFields = ["recoveryKeyDistributionTimestamp"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+        
+            Object.defineProperty(CompanionRecoveryKeyDistribution.prototype, "_primaryRecoveryKemPubKey", {
+                get: $util.oneOfGetter($oneOfFields = ["primaryRecoveryKemPubKey"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+        
+            CompanionRecoveryKeyDistribution.create = function create(properties) {
+                return new CompanionRecoveryKeyDistribution(properties);
+            };
+        
+            CompanionRecoveryKeyDistribution.encode = function encode(m, w) {
+                if (!w)
+                    w = $Writer.create();
+                if (m.primaryRecoveryPubKey != null && Object.hasOwnProperty.call(m, "primaryRecoveryPubKey"))
+                    w.uint32(10).bytes(m.primaryRecoveryPubKey);
+                if (m.recoveryKeyDistributionTimestamp != null && Object.hasOwnProperty.call(m, "recoveryKeyDistributionTimestamp"))
+                    w.uint32(16).int64(m.recoveryKeyDistributionTimestamp);
+                if (m.primaryRecoveryKemPubKey != null && Object.hasOwnProperty.call(m, "primaryRecoveryKemPubKey"))
+                    w.uint32(26).bytes(m.primaryRecoveryKemPubKey);
+                return w;
+            };
+        
+            CompanionRecoveryKeyDistribution.decode = function decode(r, l, e, n) {
+                if (!(r instanceof $Reader))
+                    r = $Reader.create(r);
+                if (n === undefined)
+                    n = 0;
+                if (n > $Reader.recursionLimit)
+                    throw Error("maximum nesting depth exceeded");
+                var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.Message.CompanionRecoveryKeyDistribution();
+                while (r.pos < c) {
+                    var t = r.uint32();
+                    if (t === e)
+                        break;
+                    switch (t >>> 3) {
+                    case 1: {
+                                m.primaryRecoveryPubKey = r.bytes();
+                                break;
+                    }
+                    case 2: {
+                                m.recoveryKeyDistributionTimestamp = r.int64();
+                                break;
+                    }
+                    case 3: {
+                                m.primaryRecoveryKemPubKey = r.bytes();
+                                break;
+                    }
+                    default:
+                        r.skipType(t & 7, n);
+                        break;
+                    }
+                }
+                return m;
+            };
+        
+            CompanionRecoveryKeyDistribution.fromObject = function fromObject(d, n) {
+                if (d instanceof $root.proto.Message.CompanionRecoveryKeyDistribution)
+                    return d;
+                if (n === undefined)
+                    n = 0;
+                if (n > $util.recursionLimit)
+                    throw Error("maximum nesting depth exceeded");
+                var m = new $root.proto.Message.CompanionRecoveryKeyDistribution();
+                if (d.primaryRecoveryPubKey != null) {
+                    if (typeof d.primaryRecoveryPubKey === "string")
+                        $util.base64.decode(d.primaryRecoveryPubKey, m.primaryRecoveryPubKey = $util.newBuffer($util.base64.length(d.primaryRecoveryPubKey)), 0);
+                    else if (d.primaryRecoveryPubKey.length >= 0)
+                        m.primaryRecoveryPubKey = d.primaryRecoveryPubKey;
+                }
+                if (d.recoveryKeyDistributionTimestamp != null) {
+                    if ($util.Long)
+                        (m.recoveryKeyDistributionTimestamp = $util.Long.fromValue(d.recoveryKeyDistributionTimestamp)).unsigned = false;
+                    else if (typeof d.recoveryKeyDistributionTimestamp === "string")
+                        m.recoveryKeyDistributionTimestamp = parseInt(d.recoveryKeyDistributionTimestamp, 10);
+                    else if (typeof d.recoveryKeyDistributionTimestamp === "number")
+                        m.recoveryKeyDistributionTimestamp = d.recoveryKeyDistributionTimestamp;
+                    else if (typeof d.recoveryKeyDistributionTimestamp === "object")
+                        m.recoveryKeyDistributionTimestamp = new $util.LongBits(d.recoveryKeyDistributionTimestamp.low >>> 0, d.recoveryKeyDistributionTimestamp.high >>> 0).toNumber();
+                }
+                if (d.primaryRecoveryKemPubKey != null) {
+                    if (typeof d.primaryRecoveryKemPubKey === "string")
+                        $util.base64.decode(d.primaryRecoveryKemPubKey, m.primaryRecoveryKemPubKey = $util.newBuffer($util.base64.length(d.primaryRecoveryKemPubKey)), 0);
+                    else if (d.primaryRecoveryKemPubKey.length >= 0)
+                        m.primaryRecoveryKemPubKey = d.primaryRecoveryKemPubKey;
+                }
+                return m;
+            };
+        
+            CompanionRecoveryKeyDistribution.toObject = function toObject(m, o) {
+                if (!o)
+                    o = {};
+                var d = {};
+                if (m.primaryRecoveryPubKey != null && m.hasOwnProperty("primaryRecoveryPubKey")) {
+                    d.primaryRecoveryPubKey = o.bytes === String ? $util.base64.encode(m.primaryRecoveryPubKey, 0, m.primaryRecoveryPubKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.primaryRecoveryPubKey) : m.primaryRecoveryPubKey;
+                    if (o.oneofs)
+                        d._primaryRecoveryPubKey = "primaryRecoveryPubKey";
+                }
+                if (m.recoveryKeyDistributionTimestamp != null && m.hasOwnProperty("recoveryKeyDistributionTimestamp")) {
+                    if (typeof m.recoveryKeyDistributionTimestamp === "number")
+                        d.recoveryKeyDistributionTimestamp = o.longs === String ? String(m.recoveryKeyDistributionTimestamp) : m.recoveryKeyDistributionTimestamp;
+                    else
+                        d.recoveryKeyDistributionTimestamp = o.longs === String ? longToString(m.recoveryKeyDistributionTimestamp, false) : o.longs === Number ? longToNumber(m.recoveryKeyDistributionTimestamp, false) : m.recoveryKeyDistributionTimestamp;
+                    if (o.oneofs)
+                        d._recoveryKeyDistributionTimestamp = "recoveryKeyDistributionTimestamp";
+                }
+                if (m.primaryRecoveryKemPubKey != null && m.hasOwnProperty("primaryRecoveryKemPubKey")) {
+                    d.primaryRecoveryKemPubKey = o.bytes === String ? $util.base64.encode(m.primaryRecoveryKemPubKey, 0, m.primaryRecoveryKemPubKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.primaryRecoveryKemPubKey) : m.primaryRecoveryKemPubKey;
+                    if (o.oneofs)
+                        d._primaryRecoveryKemPubKey = "primaryRecoveryKemPubKey";
+                }
+                return d;
+            };
+        
+            CompanionRecoveryKeyDistribution.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+        
+            CompanionRecoveryKeyDistribution.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/proto.Message.CompanionRecoveryKeyDistribution";
+            };
+        
+            return CompanionRecoveryKeyDistribution;
+        })();
+
         return Message;
     })();
 
@@ -86479,6 +86774,7 @@ export const proto = $root.proto = (() => {
         MessageContextInfo.prototype.teeContextAnchorMessageId = null;
         MessageContextInfo.prototype.acp2Setting = null;
         MessageContextInfo.prototype.lightE2Ee = null;
+        MessageContextInfo.prototype.chatModeFutureProof = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -86602,6 +86898,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(MessageContextInfo.prototype, "_chatModeFutureProof", {
+            get: $util.oneOfGetter($oneOfFields = ["chatModeFutureProof"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         MessageContextInfo.create = function create(properties) {
             return new MessageContextInfo(properties);
         };
@@ -86655,6 +86956,8 @@ export const proto = $root.proto = (() => {
                 $root.proto.ACP2Setting.encode(m.acp2Setting, w.uint32(170).fork()).ldelim();
             if (m.lightE2Ee != null && Object.hasOwnProperty.call(m, "lightE2Ee"))
                 w.uint32(176).bool(m.lightE2Ee);
+            if (m.chatModeFutureProof != null && Object.hasOwnProperty.call(m, "chatModeFutureProof"))
+                $root.proto.Message.ChatModeFutureProof.encode(m.chatModeFutureProof, w.uint32(186).fork()).ldelim();
             return w;
         };
 
@@ -86761,6 +87064,10 @@ export const proto = $root.proto = (() => {
                         m.lightE2Ee = r.bool();
                         break;
                     }
+                case 23: {
+                            m.chatModeFutureProof = $root.proto.Message.ChatModeFutureProof.decode(r, r.uint32(), undefined, n + 1);
+                            break;
+                }
                 default:
                     r.skipType(t & 7, n);
                     break;
@@ -86905,6 +87212,11 @@ export const proto = $root.proto = (() => {
             if (d.lightE2Ee != null) {
                 m.lightE2Ee = Boolean(d.lightE2Ee);
             }
+            if (d.chatModeFutureProof != null) {
+                if (typeof d.chatModeFutureProof !== "object")
+                    throw TypeError(".proto.MessageContextInfo.chatModeFutureProof: object expected");
+                m.chatModeFutureProof = $root.proto.Message.ChatModeFutureProof.fromObject(d.chatModeFutureProof, n + 1);
+            }
             return m;
         };
 
@@ -87025,6 +87337,11 @@ export const proto = $root.proto = (() => {
                 d.lightE2Ee = m.lightE2Ee;
                 if (o.oneofs)
                     d._lightE2Ee = "lightE2Ee";
+            }
+            if (m.chatModeFutureProof != null && m.hasOwnProperty("chatModeFutureProof")) {
+                d.chatModeFutureProof = $root.proto.Message.ChatModeFutureProof.toObject(m.chatModeFutureProof, o);
+                if (o.oneofs)
+                    d._chatModeFutureProof = "chatModeFutureProof";
             }
             return d;
         };
@@ -87576,6 +87893,7 @@ export const proto = $root.proto = (() => {
         MsgOpaqueData.prototype.sharableEventInviteCoverImageHandle = null;
         MsgOpaqueData.prototype.sharableEventInviteLastUpdatedTsUsec = null;
         MsgOpaqueData.prototype.reportingTokenContentInfo = null;
+        MsgOpaqueData.prototype.pollShuffleOptions = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -87947,6 +88265,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(MsgOpaqueData.prototype, "_pollShuffleOptions", {
+            get: $util.oneOfGetter($oneOfFields = ["pollShuffleOptions"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         MsgOpaqueData.create = function create(properties) {
             return new MsgOpaqueData(properties);
         };
@@ -88084,6 +88407,8 @@ export const proto = $root.proto = (() => {
                 w.uint32(544).int64(m.sharableEventInviteLastUpdatedTsUsec);
             if (m.reportingTokenContentInfo != null && Object.hasOwnProperty.call(m, "reportingTokenContentInfo"))
                 $root.proto.MsgOpaqueData.ReportingTokenContentInfo.encode(m.reportingTokenContentInfo, w.uint32(554).fork()).ldelim();
+            if (m.pollShuffleOptions != null && Object.hasOwnProperty.call(m, "pollShuffleOptions"))
+                w.uint32(560).bool(m.pollShuffleOptions);
             return w;
         };
 
@@ -88358,6 +88683,10 @@ export const proto = $root.proto = (() => {
                         m.reportingTokenContentInfo = $root.proto.MsgOpaqueData.ReportingTokenContentInfo.decode(r, r.uint32(), undefined, n + 1);
                         break;
                     }
+                case 70: {
+                            m.pollShuffleOptions = r.bool();
+                            break;
+                }
                 default:
                     r.skipType(t & 7, n);
                     break;
@@ -88688,6 +89017,9 @@ export const proto = $root.proto = (() => {
                 if (typeof d.reportingTokenContentInfo !== "object")
                     throw TypeError(".proto.reportingTokenContentInfo: object expected");
                 m.reportingTokenContentInfo = $root.proto.MsgOpaqueData.ReportingTokenContentInfo.fromObject(d.reportingTokenContentInfo, n + 1);
+            }
+            if (d.pollShuffleOptions != null) {
+                m.pollShuffleOptions = Boolean(d.pollShuffleOptions);
             }
             return m;
         };
@@ -89041,6 +89373,11 @@ export const proto = $root.proto = (() => {
                 if (o.oneofs)
                     d._reportingTokenContentInfo = "reportingTokenContentInfo";
             }
+            if (m.pollShuffleOptions != null && m.hasOwnProperty("pollShuffleOptions")) {
+                d.pollShuffleOptions = m.pollShuffleOptions;
+                if (o.oneofs)
+                    d._pollShuffleOptions = "pollShuffleOptions";
+            }
             return d;
         };
 
@@ -89282,6 +89619,7 @@ export const proto = $root.proto = (() => {
             PollOption.prototype.addOptionMsgKey = null;
             PollOption.prototype.localId = null;
             PollOption.prototype.addOptionMsgT = null;
+            PollOption.prototype.authoredIndex = null;
             let $oneOfFields;
 
             // Virtual OneOf for proto3 optional field
@@ -89311,6 +89649,11 @@ export const proto = $root.proto = (() => {
                 set: $util.oneOfSetter($oneOfFields)
             });
 
+            Object.defineProperty(PollOption.prototype, "_authoredIndex", {
+                get: $util.oneOfGetter($oneOfFields = ["authoredIndex"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
             PollOption.create = function create(properties) {
                 return new PollOption(properties);
             };
@@ -89328,6 +89671,8 @@ export const proto = $root.proto = (() => {
                     w.uint32(32).uint32(m.localId);
                 if (m.addOptionMsgT != null && Object.hasOwnProperty.call(m, "addOptionMsgT"))
                     w.uint32(40).uint32(m.addOptionMsgT);
+                if (m.authoredIndex != null && Object.hasOwnProperty.call(m, "authoredIndex"))
+                    w.uint32(48).uint32(m.authoredIndex);
                 return w;
             };
 
@@ -89364,6 +89709,10 @@ export const proto = $root.proto = (() => {
                             m.addOptionMsgT = r.uint32();
                             break;
                         }
+                    case 6: {
+                                m.authoredIndex = r.uint32();
+                                break;
+                    }
                     default:
                         r.skipType(t & 7, n);
                         break;
@@ -89394,6 +89743,9 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.addOptionMsgT != null) {
                     m.addOptionMsgT = d.addOptionMsgT >>> 0;
+                }
+                if (d.authoredIndex != null) {
+                    m.authoredIndex = d.authoredIndex >>> 0;
                 }
                 return m;
             };
@@ -89426,6 +89778,11 @@ export const proto = $root.proto = (() => {
                     d.addOptionMsgT = m.addOptionMsgT;
                     if (o.oneofs)
                         d._addOptionMsgT = "addOptionMsgT";
+                }
+                if (m.authoredIndex != null && m.hasOwnProperty("authoredIndex")) {
+                    d.authoredIndex = m.authoredIndex;
+                    if (o.oneofs)
+                        d._authoredIndex = "authoredIndex";
                 }
                 return d;
             };
@@ -134171,6 +134528,492 @@ export const proto = $root.proto = (() => {
         values[valuesById[1] = "NODE_IDENTITY_TYPE_VCEK_HASH"] = 1;
         values[valuesById[2] = "NODE_IDENTITY_TYPE_CHIP_ID"] = 2;
         return values;
+    })();
+
+    proto.CompanionRecoverySession = (function() {
+        
+        function CompanionRecoverySession(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+    
+        CompanionRecoverySession.prototype.recoverySessionPubKey = null;
+        CompanionRecoverySession.prototype.timestamp = null;
+        CompanionRecoverySession.prototype.primaryRecoveryPubKey = null;
+        CompanionRecoverySession.prototype.primaryIdentityPubKey = null;
+        CompanionRecoverySession.prototype.originalCompanionIdentityPubKey = null;
+    
+        let $oneOfFields;
+    
+        Object.defineProperty(CompanionRecoverySession.prototype, "_recoverySessionPubKey", {
+            get: $util.oneOfGetter($oneOfFields = ["recoverySessionPubKey"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        Object.defineProperty(CompanionRecoverySession.prototype, "_timestamp", {
+            get: $util.oneOfGetter($oneOfFields = ["timestamp"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        Object.defineProperty(CompanionRecoverySession.prototype, "_primaryRecoveryPubKey", {
+            get: $util.oneOfGetter($oneOfFields = ["primaryRecoveryPubKey"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        Object.defineProperty(CompanionRecoverySession.prototype, "_primaryIdentityPubKey", {
+            get: $util.oneOfGetter($oneOfFields = ["primaryIdentityPubKey"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        Object.defineProperty(CompanionRecoverySession.prototype, "_originalCompanionIdentityPubKey", {
+            get: $util.oneOfGetter($oneOfFields = ["originalCompanionIdentityPubKey"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        CompanionRecoverySession.create = function create(properties) {
+            return new CompanionRecoverySession(properties);
+        };
+    
+        CompanionRecoverySession.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.recoverySessionPubKey != null && Object.hasOwnProperty.call(m, "recoverySessionPubKey"))
+                w.uint32(10).bytes(m.recoverySessionPubKey);
+            if (m.timestamp != null && Object.hasOwnProperty.call(m, "timestamp"))
+                w.uint32(16).int64(m.timestamp);
+            if (m.primaryRecoveryPubKey != null && Object.hasOwnProperty.call(m, "primaryRecoveryPubKey"))
+                w.uint32(26).bytes(m.primaryRecoveryPubKey);
+            if (m.primaryIdentityPubKey != null && Object.hasOwnProperty.call(m, "primaryIdentityPubKey"))
+                w.uint32(34).bytes(m.primaryIdentityPubKey);
+            if (m.originalCompanionIdentityPubKey != null && Object.hasOwnProperty.call(m, "originalCompanionIdentityPubKey"))
+                w.uint32(42).bytes(m.originalCompanionIdentityPubKey);
+            return w;
+        };
+    
+        CompanionRecoverySession.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.CompanionRecoverySession();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                            m.recoverySessionPubKey = r.bytes();
+                            break;
+                }
+                case 2: {
+                            m.timestamp = r.int64();
+                            break;
+                }
+                case 3: {
+                            m.primaryRecoveryPubKey = r.bytes();
+                            break;
+                }
+                case 4: {
+                            m.primaryIdentityPubKey = r.bytes();
+                            break;
+                }
+                case 5: {
+                            m.originalCompanionIdentityPubKey = r.bytes();
+                            break;
+                }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+    
+        CompanionRecoverySession.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.CompanionRecoverySession)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.CompanionRecoverySession();
+            if (d.recoverySessionPubKey != null) {
+                if (typeof d.recoverySessionPubKey === "string")
+                    $util.base64.decode(d.recoverySessionPubKey, m.recoverySessionPubKey = $util.newBuffer($util.base64.length(d.recoverySessionPubKey)), 0);
+                else if (d.recoverySessionPubKey.length >= 0)
+                    m.recoverySessionPubKey = d.recoverySessionPubKey;
+            }
+            if (d.timestamp != null) {
+                if ($util.Long)
+                    (m.timestamp = $util.Long.fromValue(d.timestamp)).unsigned = false;
+                else if (typeof d.timestamp === "string")
+                    m.timestamp = parseInt(d.timestamp, 10);
+                else if (typeof d.timestamp === "number")
+                    m.timestamp = d.timestamp;
+                else if (typeof d.timestamp === "object")
+                    m.timestamp = new $util.LongBits(d.timestamp.low >>> 0, d.timestamp.high >>> 0).toNumber();
+            }
+            if (d.primaryRecoveryPubKey != null) {
+                if (typeof d.primaryRecoveryPubKey === "string")
+                    $util.base64.decode(d.primaryRecoveryPubKey, m.primaryRecoveryPubKey = $util.newBuffer($util.base64.length(d.primaryRecoveryPubKey)), 0);
+                else if (d.primaryRecoveryPubKey.length >= 0)
+                    m.primaryRecoveryPubKey = d.primaryRecoveryPubKey;
+            }
+            if (d.primaryIdentityPubKey != null) {
+                if (typeof d.primaryIdentityPubKey === "string")
+                    $util.base64.decode(d.primaryIdentityPubKey, m.primaryIdentityPubKey = $util.newBuffer($util.base64.length(d.primaryIdentityPubKey)), 0);
+                else if (d.primaryIdentityPubKey.length >= 0)
+                    m.primaryIdentityPubKey = d.primaryIdentityPubKey;
+            }
+            if (d.originalCompanionIdentityPubKey != null) {
+                if (typeof d.originalCompanionIdentityPubKey === "string")
+                    $util.base64.decode(d.originalCompanionIdentityPubKey, m.originalCompanionIdentityPubKey = $util.newBuffer($util.base64.length(d.originalCompanionIdentityPubKey)), 0);
+                else if (d.originalCompanionIdentityPubKey.length >= 0)
+                    m.originalCompanionIdentityPubKey = d.originalCompanionIdentityPubKey;
+            }
+            return m;
+        };
+    
+        CompanionRecoverySession.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.recoverySessionPubKey != null && m.hasOwnProperty("recoverySessionPubKey")) {
+                d.recoverySessionPubKey = o.bytes === String ? $util.base64.encode(m.recoverySessionPubKey, 0, m.recoverySessionPubKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.recoverySessionPubKey) : m.recoverySessionPubKey;
+                if (o.oneofs)
+                    d._recoverySessionPubKey = "recoverySessionPubKey";
+            }
+            if (m.timestamp != null && m.hasOwnProperty("timestamp")) {
+                if (typeof m.timestamp === "number")
+                    d.timestamp = o.longs === String ? String(m.timestamp) : m.timestamp;
+                else
+                    d.timestamp = o.longs === String ? longToString(m.timestamp, false) : o.longs === Number ? longToNumber(m.timestamp, false) : m.timestamp;
+                if (o.oneofs)
+                    d._timestamp = "timestamp";
+            }
+            if (m.primaryRecoveryPubKey != null && m.hasOwnProperty("primaryRecoveryPubKey")) {
+                d.primaryRecoveryPubKey = o.bytes === String ? $util.base64.encode(m.primaryRecoveryPubKey, 0, m.primaryRecoveryPubKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.primaryRecoveryPubKey) : m.primaryRecoveryPubKey;
+                if (o.oneofs)
+                    d._primaryRecoveryPubKey = "primaryRecoveryPubKey";
+            }
+            if (m.primaryIdentityPubKey != null && m.hasOwnProperty("primaryIdentityPubKey")) {
+                d.primaryIdentityPubKey = o.bytes === String ? $util.base64.encode(m.primaryIdentityPubKey, 0, m.primaryIdentityPubKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.primaryIdentityPubKey) : m.primaryIdentityPubKey;
+                if (o.oneofs)
+                    d._primaryIdentityPubKey = "primaryIdentityPubKey";
+            }
+            if (m.originalCompanionIdentityPubKey != null && m.hasOwnProperty("originalCompanionIdentityPubKey")) {
+                d.originalCompanionIdentityPubKey = o.bytes === String ? $util.base64.encode(m.originalCompanionIdentityPubKey, 0, m.originalCompanionIdentityPubKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.originalCompanionIdentityPubKey) : m.originalCompanionIdentityPubKey;
+                if (o.oneofs)
+                    d._originalCompanionIdentityPubKey = "originalCompanionIdentityPubKey";
+            }
+            return d;
+        };
+    
+        CompanionRecoverySession.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+    
+        CompanionRecoverySession.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.CompanionRecoverySession";
+        };
+    
+        return CompanionRecoverySession;
+    })();
+
+    proto.CompanionRecoverySessionSigned = (function() {
+        
+        function CompanionRecoverySessionSigned(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+    
+        CompanionRecoverySessionSigned.prototype.companionRecoverySession = null;
+        CompanionRecoverySessionSigned.prototype.sessionSignature = null;
+        CompanionRecoverySessionSigned.prototype.delegationSignature = null;
+        CompanionRecoverySessionSigned.prototype.companionRecoveryPubKey = null;
+        CompanionRecoverySessionSigned.prototype.companionRecoveryTimestamp = null;
+        CompanionRecoverySessionSigned.prototype.companionRecoveryKeyOriginalSig = null;
+        CompanionRecoverySessionSigned.prototype.companionRecoveryKeyNewSig = null;
+        CompanionRecoverySessionSigned.prototype.companionIdentityPubKey = null;
+        CompanionRecoverySessionSigned.prototype.companionKemCiphertext = null;
+    
+        let $oneOfFields;
+    
+        Object.defineProperty(CompanionRecoverySessionSigned.prototype, "_companionRecoverySession", {
+            get: $util.oneOfGetter($oneOfFields = ["companionRecoverySession"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        Object.defineProperty(CompanionRecoverySessionSigned.prototype, "_sessionSignature", {
+            get: $util.oneOfGetter($oneOfFields = ["sessionSignature"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        Object.defineProperty(CompanionRecoverySessionSigned.prototype, "_delegationSignature", {
+            get: $util.oneOfGetter($oneOfFields = ["delegationSignature"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        Object.defineProperty(CompanionRecoverySessionSigned.prototype, "_companionRecoveryPubKey", {
+            get: $util.oneOfGetter($oneOfFields = ["companionRecoveryPubKey"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        Object.defineProperty(CompanionRecoverySessionSigned.prototype, "_companionRecoveryTimestamp", {
+            get: $util.oneOfGetter($oneOfFields = ["companionRecoveryTimestamp"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        Object.defineProperty(CompanionRecoverySessionSigned.prototype, "_companionRecoveryKeyOriginalSig", {
+            get: $util.oneOfGetter($oneOfFields = ["companionRecoveryKeyOriginalSig"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        Object.defineProperty(CompanionRecoverySessionSigned.prototype, "_companionRecoveryKeyNewSig", {
+            get: $util.oneOfGetter($oneOfFields = ["companionRecoveryKeyNewSig"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        Object.defineProperty(CompanionRecoverySessionSigned.prototype, "_companionIdentityPubKey", {
+            get: $util.oneOfGetter($oneOfFields = ["companionIdentityPubKey"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        Object.defineProperty(CompanionRecoverySessionSigned.prototype, "_companionKemCiphertext", {
+            get: $util.oneOfGetter($oneOfFields = ["companionKemCiphertext"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+    
+        CompanionRecoverySessionSigned.create = function create(properties) {
+            return new CompanionRecoverySessionSigned(properties);
+        };
+    
+        CompanionRecoverySessionSigned.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.companionRecoverySession != null && Object.hasOwnProperty.call(m, "companionRecoverySession"))
+                w.uint32(10).bytes(m.companionRecoverySession);
+            if (m.sessionSignature != null && Object.hasOwnProperty.call(m, "sessionSignature"))
+                w.uint32(18).bytes(m.sessionSignature);
+            if (m.delegationSignature != null && Object.hasOwnProperty.call(m, "delegationSignature"))
+                w.uint32(26).bytes(m.delegationSignature);
+            if (m.companionRecoveryPubKey != null && Object.hasOwnProperty.call(m, "companionRecoveryPubKey"))
+                w.uint32(34).bytes(m.companionRecoveryPubKey);
+            if (m.companionRecoveryTimestamp != null && Object.hasOwnProperty.call(m, "companionRecoveryTimestamp"))
+                w.uint32(40).int64(m.companionRecoveryTimestamp);
+            if (m.companionRecoveryKeyOriginalSig != null && Object.hasOwnProperty.call(m, "companionRecoveryKeyOriginalSig"))
+                w.uint32(50).bytes(m.companionRecoveryKeyOriginalSig);
+            if (m.companionRecoveryKeyNewSig != null && Object.hasOwnProperty.call(m, "companionRecoveryKeyNewSig"))
+                w.uint32(58).bytes(m.companionRecoveryKeyNewSig);
+            if (m.companionIdentityPubKey != null && Object.hasOwnProperty.call(m, "companionIdentityPubKey"))
+                w.uint32(66).bytes(m.companionIdentityPubKey);
+            if (m.companionKemCiphertext != null && Object.hasOwnProperty.call(m, "companionKemCiphertext"))
+                w.uint32(74).bytes(m.companionKemCiphertext);
+            return w;
+        };
+    
+        CompanionRecoverySessionSigned.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.CompanionRecoverySessionSigned();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                            m.companionRecoverySession = r.bytes();
+                            break;
+                }
+                case 2: {
+                            m.sessionSignature = r.bytes();
+                            break;
+                }
+                case 3: {
+                            m.delegationSignature = r.bytes();
+                            break;
+                }
+                case 4: {
+                            m.companionRecoveryPubKey = r.bytes();
+                            break;
+                }
+                case 5: {
+                            m.companionRecoveryTimestamp = r.int64();
+                            break;
+                }
+                case 6: {
+                            m.companionRecoveryKeyOriginalSig = r.bytes();
+                            break;
+                }
+                case 7: {
+                            m.companionRecoveryKeyNewSig = r.bytes();
+                            break;
+                }
+                case 8: {
+                            m.companionIdentityPubKey = r.bytes();
+                            break;
+                }
+                case 9: {
+                            m.companionKemCiphertext = r.bytes();
+                            break;
+                }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+    
+        CompanionRecoverySessionSigned.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.CompanionRecoverySessionSigned)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.CompanionRecoverySessionSigned();
+            if (d.companionRecoverySession != null) {
+                if (typeof d.companionRecoverySession === "string")
+                    $util.base64.decode(d.companionRecoverySession, m.companionRecoverySession = $util.newBuffer($util.base64.length(d.companionRecoverySession)), 0);
+                else if (d.companionRecoverySession.length >= 0)
+                    m.companionRecoverySession = d.companionRecoverySession;
+            }
+            if (d.sessionSignature != null) {
+                if (typeof d.sessionSignature === "string")
+                    $util.base64.decode(d.sessionSignature, m.sessionSignature = $util.newBuffer($util.base64.length(d.sessionSignature)), 0);
+                else if (d.sessionSignature.length >= 0)
+                    m.sessionSignature = d.sessionSignature;
+            }
+            if (d.delegationSignature != null) {
+                if (typeof d.delegationSignature === "string")
+                    $util.base64.decode(d.delegationSignature, m.delegationSignature = $util.newBuffer($util.base64.length(d.delegationSignature)), 0);
+                else if (d.delegationSignature.length >= 0)
+                    m.delegationSignature = d.delegationSignature;
+            }
+            if (d.companionRecoveryPubKey != null) {
+                if (typeof d.companionRecoveryPubKey === "string")
+                    $util.base64.decode(d.companionRecoveryPubKey, m.companionRecoveryPubKey = $util.newBuffer($util.base64.length(d.companionRecoveryPubKey)), 0);
+                else if (d.companionRecoveryPubKey.length >= 0)
+                    m.companionRecoveryPubKey = d.companionRecoveryPubKey;
+            }
+            if (d.companionRecoveryTimestamp != null) {
+                if ($util.Long)
+                    (m.companionRecoveryTimestamp = $util.Long.fromValue(d.companionRecoveryTimestamp)).unsigned = false;
+                else if (typeof d.companionRecoveryTimestamp === "string")
+                    m.companionRecoveryTimestamp = parseInt(d.companionRecoveryTimestamp, 10);
+                else if (typeof d.companionRecoveryTimestamp === "number")
+                    m.companionRecoveryTimestamp = d.companionRecoveryTimestamp;
+                else if (typeof d.companionRecoveryTimestamp === "object")
+                    m.companionRecoveryTimestamp = new $util.LongBits(d.companionRecoveryTimestamp.low >>> 0, d.companionRecoveryTimestamp.high >>> 0).toNumber();
+            }
+            if (d.companionRecoveryKeyOriginalSig != null) {
+                if (typeof d.companionRecoveryKeyOriginalSig === "string")
+                    $util.base64.decode(d.companionRecoveryKeyOriginalSig, m.companionRecoveryKeyOriginalSig = $util.newBuffer($util.base64.length(d.companionRecoveryKeyOriginalSig)), 0);
+                else if (d.companionRecoveryKeyOriginalSig.length >= 0)
+                    m.companionRecoveryKeyOriginalSig = d.companionRecoveryKeyOriginalSig;
+            }
+            if (d.companionRecoveryKeyNewSig != null) {
+                if (typeof d.companionRecoveryKeyNewSig === "string")
+                    $util.base64.decode(d.companionRecoveryKeyNewSig, m.companionRecoveryKeyNewSig = $util.newBuffer($util.base64.length(d.companionRecoveryKeyNewSig)), 0);
+                else if (d.companionRecoveryKeyNewSig.length >= 0)
+                    m.companionRecoveryKeyNewSig = d.companionRecoveryKeyNewSig;
+            }
+            if (d.companionIdentityPubKey != null) {
+                if (typeof d.companionIdentityPubKey === "string")
+                    $util.base64.decode(d.companionIdentityPubKey, m.companionIdentityPubKey = $util.newBuffer($util.base64.length(d.companionIdentityPubKey)), 0);
+                else if (d.companionIdentityPubKey.length >= 0)
+                    m.companionIdentityPubKey = d.companionIdentityPubKey;
+            }
+            if (d.companionKemCiphertext != null) {
+                if (typeof d.companionKemCiphertext === "string")
+                    $util.base64.decode(d.companionKemCiphertext, m.companionKemCiphertext = $util.newBuffer($util.base64.length(d.companionKemCiphertext)), 0);
+                else if (d.companionKemCiphertext.length >= 0)
+                    m.companionKemCiphertext = d.companionKemCiphertext;
+            }
+            return m;
+        };
+    
+        CompanionRecoverySessionSigned.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.companionRecoverySession != null && m.hasOwnProperty("companionRecoverySession")) {
+                d.companionRecoverySession = o.bytes === String ? $util.base64.encode(m.companionRecoverySession, 0, m.companionRecoverySession.length) : o.bytes === Array ? Array.prototype.slice.call(m.companionRecoverySession) : m.companionRecoverySession;
+                if (o.oneofs)
+                    d._companionRecoverySession = "companionRecoverySession";
+            }
+            if (m.sessionSignature != null && m.hasOwnProperty("sessionSignature")) {
+                d.sessionSignature = o.bytes === String ? $util.base64.encode(m.sessionSignature, 0, m.sessionSignature.length) : o.bytes === Array ? Array.prototype.slice.call(m.sessionSignature) : m.sessionSignature;
+                if (o.oneofs)
+                    d._sessionSignature = "sessionSignature";
+            }
+            if (m.delegationSignature != null && m.hasOwnProperty("delegationSignature")) {
+                d.delegationSignature = o.bytes === String ? $util.base64.encode(m.delegationSignature, 0, m.delegationSignature.length) : o.bytes === Array ? Array.prototype.slice.call(m.delegationSignature) : m.delegationSignature;
+                if (o.oneofs)
+                    d._delegationSignature = "delegationSignature";
+            }
+            if (m.companionRecoveryPubKey != null && m.hasOwnProperty("companionRecoveryPubKey")) {
+                d.companionRecoveryPubKey = o.bytes === String ? $util.base64.encode(m.companionRecoveryPubKey, 0, m.companionRecoveryPubKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.companionRecoveryPubKey) : m.companionRecoveryPubKey;
+                if (o.oneofs)
+                    d._companionRecoveryPubKey = "companionRecoveryPubKey";
+            }
+            if (m.companionRecoveryTimestamp != null && m.hasOwnProperty("companionRecoveryTimestamp")) {
+                if (typeof m.companionRecoveryTimestamp === "number")
+                    d.companionRecoveryTimestamp = o.longs === String ? String(m.companionRecoveryTimestamp) : m.companionRecoveryTimestamp;
+                else
+                    d.companionRecoveryTimestamp = o.longs === String ? longToString(m.companionRecoveryTimestamp, false) : o.longs === Number ? longToNumber(m.companionRecoveryTimestamp, false) : m.companionRecoveryTimestamp;
+                if (o.oneofs)
+                    d._companionRecoveryTimestamp = "companionRecoveryTimestamp";
+            }
+            if (m.companionRecoveryKeyOriginalSig != null && m.hasOwnProperty("companionRecoveryKeyOriginalSig")) {
+                d.companionRecoveryKeyOriginalSig = o.bytes === String ? $util.base64.encode(m.companionRecoveryKeyOriginalSig, 0, m.companionRecoveryKeyOriginalSig.length) : o.bytes === Array ? Array.prototype.slice.call(m.companionRecoveryKeyOriginalSig) : m.companionRecoveryKeyOriginalSig;
+                if (o.oneofs)
+                    d._companionRecoveryKeyOriginalSig = "companionRecoveryKeyOriginalSig";
+            }
+            if (m.companionRecoveryKeyNewSig != null && m.hasOwnProperty("companionRecoveryKeyNewSig")) {
+                d.companionRecoveryKeyNewSig = o.bytes === String ? $util.base64.encode(m.companionRecoveryKeyNewSig, 0, m.companionRecoveryKeyNewSig.length) : o.bytes === Array ? Array.prototype.slice.call(m.companionRecoveryKeyNewSig) : m.companionRecoveryKeyNewSig;
+                if (o.oneofs)
+                    d._companionRecoveryKeyNewSig = "companionRecoveryKeyNewSig";
+            }
+            if (m.companionIdentityPubKey != null && m.hasOwnProperty("companionIdentityPubKey")) {
+                d.companionIdentityPubKey = o.bytes === String ? $util.base64.encode(m.companionIdentityPubKey, 0, m.companionIdentityPubKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.companionIdentityPubKey) : m.companionIdentityPubKey;
+                if (o.oneofs)
+                    d._companionIdentityPubKey = "companionIdentityPubKey";
+            }
+            if (m.companionKemCiphertext != null && m.hasOwnProperty("companionKemCiphertext")) {
+                d.companionKemCiphertext = o.bytes === String ? $util.base64.encode(m.companionKemCiphertext, 0, m.companionKemCiphertext.length) : o.bytes === Array ? Array.prototype.slice.call(m.companionKemCiphertext) : m.companionKemCiphertext;
+                if (o.oneofs)
+                    d._companionKemCiphertext = "companionKemCiphertext";
+            }
+            return d;
+        };
+    
+        CompanionRecoverySessionSigned.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+    
+        CompanionRecoverySessionSigned.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.CompanionRecoverySessionSigned";
+        };
+    
+        return CompanionRecoverySessionSigned;
     })();
 
     proto.ReportingTokenInfo = (function() {
