@@ -6475,4 +6475,42 @@ await sock.sendGridImage(jid, ['https://...', 'https://...'])
 await sock.sendVideoGrid(jid, [{ url: 'https://...' }, { url: 'https://...' }])
 ```
 
-Not included yet: A2UI (needs its icon and enum table ported first).
+### A2UI
+
+A2UI (catalog v0.9) draws a small UI surface inside an interactive message. The surface needs a component with id `root`, and the catalog wants at least one `Image` component, so add a small one if your layout has none.
+
+```js
+import { A2UI } from '@whiskeysockets/baileys'
+
+await sock.sendA2UI(jid, [
+  A2UI.column('root', ['img', 'title', 'row']),
+  A2UI.image('img', 'https://example.com/img.jpg', { variant: 'header', fit: 'cover' }),
+  A2UI.text('title', 'Hello!', { variant: 'h1' }),
+  A2UI.row('row', ['ok_btn', 'no_btn'], { justify: 'spaceEvenly' }),
+  A2UI.button('ok_btn', 'ok_txt', { call: 'openUrl', args: { url: 'https://example.com' } }, { variant: 'primary' }),
+  A2UI.text('ok_txt', 'Open'),
+  A2UI.icon('no_btn', 'close')
+])
+
+// command menu table
+await sock.sendA2UICommandMenu(jid, {
+  title: 'Menu',
+  rows: [['.ping', 'Check speed'], ['.menu', 'Show menu']],   // [title, description, id]
+  buttons: [{ text: 'Website', url: 'https://example.com' }],
+  footer: 'Powered by Baileys',
+  image: 'https://example.com/img.jpg'
+})
+
+// chain style, with a native flow button under the surface
+await new A2UI(sock)
+  .addColumn('root', ['img', 'msg'])
+  .addImage('img', 'https://example.com/img.jpg', { variant: 'header' })
+  .addText('msg', 'Chained')
+  .addButton('quick_reply', { display_text: 'OK', id: 'ok' })
+  .send(jid)
+
+// raw surface
+await sock.sendA2UIMessage(jid, { body: 'raw', bloksWidget: { data: { version: 'v0.9', createSurface: { /* ... */ } } } })
+```
+
+Component helpers: `text image icon video audio column row list card tabs modal divider button textField checkBox choicePicker slider dateTimeInput`, plus `A2UI.surface(components)` for the raw payload. Images given as a Buffer or file path are uploaded to WhatsApp media and the resulting url is used, http(s) urls are used as they are.

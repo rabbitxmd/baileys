@@ -1,3 +1,4 @@
+import { A2UI } from './a2ui.js';
 /* RabbitXmd Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 export declare class Poll {
     constructor(client: any);
@@ -76,5 +77,5 @@ export declare class VideoGrid {
     from(data: any): this;
     send(jid: string, opts?: any): Promise<any>;
 }
-export declare const ZERVO_BUILDERS: { Poll: typeof Poll; Album: typeof Album; Event: typeof Event; Payment: typeof Payment; Order: typeof Order; Interactive: typeof Interactive; StickerPack: typeof StickerPack; VerticalAlbum: typeof VerticalAlbum; GridImage: typeof GridImage; VideoGrid: typeof VideoGrid };
+export declare const ZERVO_BUILDERS: { Poll: typeof Poll; Album: typeof Album; Event: typeof Event; Payment: typeof Payment; Order: typeof Order; Interactive: typeof Interactive; StickerPack: typeof StickerPack; VerticalAlbum: typeof VerticalAlbum; GridImage: typeof GridImage; VideoGrid: typeof VideoGrid; A2UI: typeof A2UI };
 export declare const buildZervoShorthands: (sock: any) => Record<string, (...args: any[]) => Promise<any>>;

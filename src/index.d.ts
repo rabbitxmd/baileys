@@ -12,6 +12,7 @@ export * from "./MessageBuilder/extras.js";
 export * from "./MessageBuilder/metaai.js";
 export * from "./MessageBuilder/bot-signature.js";
 export { ZERVO_BUILDERS, buildZervoShorthands } from "./MessageBuilder/zervo-builders.js";
+export { A2UI, buildA2UIShorthands } from "./MessageBuilder/a2ui.js";
 export * from "./Voip/index.js";
 import baseMakeWASocket from './Socket/index.js';
 import type { NewsletterStatusFetchOptions, NewsletterStatusList, NewsletterStatusSendOptions, NewsletterStatusSendResult, NewsletterStatusStanzaResult, NewsletterStatusUpdatesFetchOptions } from './Utils/newsletter-status.js';

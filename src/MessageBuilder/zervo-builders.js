@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { proto } from '../../WAProto/index.js';
 import { generateWAMessageFromContent, prepareStickerPackMessage, prepareWAMessageMedia } from '../Utils/messages.js';
 import { getBizBinaryNode } from '../WABinary/generic-utils.js';
+import { A2UI, buildA2UIShorthands } from './a2ui.js';
 
 const q = (quoted) => (quoted ? { quoted } : {});
 
@@ -298,10 +299,11 @@ export class VideoGrid extends ChainBuilder {
     }
 }
 
-export const ZERVO_BUILDERS = Object.freeze({ Poll, Album, Event, Payment, Order, Interactive, StickerPack, VerticalAlbum, GridImage, VideoGrid });
+export const ZERVO_BUILDERS = Object.freeze({ Poll, Album, Event, Payment, Order, Interactive, StickerPack, VerticalAlbum, GridImage, VideoGrid, A2UI });
 
 /** Shorthand methods, added to the socket only where the name is free. */
 export const buildZervoShorthands = (sock) => ({
+    ...buildA2UIShorthands(sock),
     sendPoll: (jid, name, values, multiSelect = false, opts = {}) =>
         new Poll(sock).name(name).options(values).multiSelect(multiSelect ? 0 : 1).send(jid, opts),
     sendAlbum: (jid, items, quoted, opts = {}) =>
