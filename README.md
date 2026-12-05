@@ -6534,3 +6534,27 @@ await sock.sendGroupPrivate(groupJid, { text: 'only for you' }, { to: '919876543
 ```
 
 `member` is `{ id, pn, lid, jid, mention, number, tag, admin }`. Return nothing from the callback to skip a member. Options: `publicContent` (the placeholder, default `{ text: ' ' }`), `useCache`, `concurrency`, `messageId`.
+
+#### Sending a photo to one person
+
+In a normal chat it is a plain `sendMessage`:
+
+```js
+await sock.sendMessage('919876543210@s.whatsapp.net', {
+  image: { url: 'https://example.com/photo.jpg' },   // or a Buffer, or { url: './photo.jpg' }
+  caption: 'Here you go'
+})
+```
+
+Check first that the number is on WhatsApp with `await sock.onWhatsApp('919876543210')`.
+
+Inside a group, to show the photo to one member only, use `sendGroupPrivate`. The rest of the group sees the placeholder:
+
+```js
+await sock.sendGroupPrivate(groupJid, {
+  image: { url: 'https://example.com/photo.jpg' },
+  caption: 'Only for you'
+}, { to: '919876543210', publicContent: { text: '📷' } })
+```
+
+`to` takes a plain number, a phone jid or a lid.
