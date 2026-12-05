@@ -133,7 +133,7 @@ export const attachExtras = (sock, config = {}) => {
         aiGroupToggleEphemeral: (jid, expiration) => groupQuery(jid, 'set', [expiration ? { tag: 'ephemeral', attrs: { expiration: String(expiration) } } : { tag: 'not_ephemeral', attrs: {} }])
     } : {};
 
-    // ── Reports (same behaviour as the Zervonexx implementation) ─────────────
+    // ── Reports ─────────────
     const store = config.reportingInfoStore ?? (config.reportingInfoStore = createReportingInfoStore());
     const simpleReportQuery = (jid, messageKeys) => query({
         tag: 'iq',
