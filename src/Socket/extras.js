@@ -4,6 +4,7 @@ import { USyncQuery, USyncUser } from '../WAUSync/index.js';
 import { getBinaryNodeChild, getBinaryNodeChildren, isJidGroup, isLidUser, isPnUser, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { createReportingInfoStore } from '../Store/reporting-info-store.js';
 import { REPORT_REASON_CODES, REPORT_SPAM_FLOWS, buildSimpleReportNode, buildSpamReportIq, parseSpamReportResponse, resolveReportContext } from '../Utils/spam-report-utils.js';
+import { checkStatusWA } from '../Utils/ban-check.js';
 import { executeWMexQuery } from './mex.js';
 import { extractGroupMetadata } from './groups.js';
 
@@ -259,7 +260,8 @@ export const attachExtras = (sock, config = {}) => {
     if (sock.getNewsletterStatuses) statusApi.newsletterFetchStatus = (jid, options) => sock.getNewsletterStatuses(jid, options);
     if (sock.getNewsletterStatusUpdates) statusApi.newsletterFetchStatusUpdates = (jid, options) => sock.getNewsletterStatusUpdates(jid, options);
 
-    for (const api of [accountApi, usernameApi, aiGroupApi, reportApi, statusApi]) {
+    const banApi = { checkStatusWA };
+    for (const api of [accountApi, usernameApi, aiGroupApi, reportApi, statusApi, banApi]) {
         for (const [name, fn] of Object.entries(api)) {
             if (!(name in sock)) sock[name] = fn;
         }

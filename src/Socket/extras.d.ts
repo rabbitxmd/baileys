@@ -4,7 +4,15 @@ export declare const USERNAME_EXTRA_QUERY_IDS: Readonly<Record<string, string>>;
 export declare const REPORT_REASON_CODES: Readonly<{ spam: 1; harassment: 2; impersonation: 3; scam: 4; other: 5 }>;
 export type ReportReason = keyof typeof REPORT_REASON_CODES;
 export type ParticipantResult = { status: string; jid: string };
+export interface BanCheckResult {
+    number: string;
+    status: 'active' | 'banned' | 'blocked' | 'rate_limited' | 'error';
+    isBanned: boolean;
+    isNeedOfficialWa: boolean;
+    banInfo: null | { banType: 'temporary' | 'permanent'; violationType: string | null; violationReason: string; canAppeal: boolean; appealToken: string; banTime: number | null; banDate: string | null; appealStatus: string | null; appealCreatedAt: string | null };
+}
 export interface WASocketExtras {
+    checkStatusWA(phoneNumber: string, options?: { version?: number[]; timeoutMs?: number }): Promise<BanCheckResult>;
     fetchUserPictureInfo(jid: string): Promise<any>;
     setProfilePictureMex(imageBase64: string, type?: string): Promise<any>;
     accountLogin(phoneNumber: string): Promise<any>;

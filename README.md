@@ -6410,6 +6410,11 @@ await sock.reportMessage(jid, messageId, 'scam')
 await sock.reportAndBlockUser(jid, 'spam')       // { maxAttempts, delayMs } to change
 await sock.reportSpamTagged(jid)                 // tag-based report from stored reporting tags
 
+// Ban checker: works without a socket or login
+const check = await sock.checkStatusWA('8801712345678')   // or: import { checkStatusWA } from '@whiskeysockets/baileys'
+// { number, status: 'active' | 'banned' | 'blocked' | 'rate_limited' | 'error', isBanned, isNeedOfficialWa, banInfo }
+if (check.isBanned) console.log(check.banInfo.banType, check.banInfo.canAppeal)
+
 // Newsletter statuses (aliases of sendNewsletterStatus and friends)
 await sock.newsletterSendStatus(newsletterJid, { text: 'hello' })
 await sock.newsletterFetchStatus(newsletterJid, { count: 20 })
