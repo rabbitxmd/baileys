@@ -19,6 +19,7 @@ export * from './MessageBuilder/extras.js';
 export * from './MessageBuilder/metaai.js';
 export * from './MessageBuilder/bot-signature.js';
 export * from './Voip/index.js';
+export { ZERVO_BUILDERS, buildZervoShorthands } from './MessageBuilder/zervo-builders.js';
 
 const builderMembers = [
     ...Object.entries(messageBuilderExtras),

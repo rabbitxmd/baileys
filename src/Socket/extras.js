@@ -273,7 +273,8 @@ export const attachExtras = (sock, config = {}) => {
     };
     for (const api of [accountApi, usernameApi, aiGroupApi, reportApi, statusApi, banApi, metaApi, builderApi]) {
         for (const [name, fn] of Object.entries(api)) {
-            if (!(name in sock)) sock[name] = fn;
+            // keep real functions that already exist, but replace missing or undefined placeholders
+            if (sock[name] === undefined || (typeof fn === 'function' && typeof sock[name] !== 'function')) sock[name] = fn;
         }
     }
     return sock;
