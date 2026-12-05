@@ -17746,6 +17746,7 @@ export namespace proto {
         backupDeviceId?: (number|Long|null);
         epochs?: (proto.IEpochRoot[]|null);
         orfClientKey?: (Uint8Array|null);
+        waCanonicalUserFbid?: (number|Long|null);
     }
 
     class TEELabyrinthReadBundle implements ITEELabyrinthReadBundle {
@@ -17758,6 +17759,8 @@ export namespace proto {
         public _graphqlAccessToken?: "graphqlAccessToken";
         public _backupDeviceId?: "backupDeviceId";
         public _orfClientKey?: "orfClientKey";
+        public waCanonicalUserFbid?: (number|Long|null);
+        public _waCanonicalUserFbid?: "waCanonicalUserFbid";
         public static create(properties?: proto.ITEELabyrinthReadBundle): proto.TEELabyrinthReadBundle;
         public static encode(m: proto.ITEELabyrinthReadBundle, w?: $protobuf.Writer): $protobuf.Writer;
         public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.TEELabyrinthReadBundle;
@@ -19423,6 +19426,7 @@ export namespace proto {
         public toJSON(): { [k: string]: any };
         public static getTypeUrl(typeUrlPrefix?: string): string;
     }
+
 
     interface IReportingTokenInfo {
         reportingTagTimestamp?: (number|Long|null);

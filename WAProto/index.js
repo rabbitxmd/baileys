@@ -123726,6 +123726,7 @@ export const proto = $root.proto = (() => {
         TEELabyrinthReadBundle.prototype.backupDeviceId = null;
         TEELabyrinthReadBundle.prototype.epochs = $util.emptyArray;
         TEELabyrinthReadBundle.prototype.orfClientKey = null;
+        TEELabyrinthReadBundle.prototype.waCanonicalUserFbid = null;
     
         let $oneOfFields;
     
@@ -123744,6 +123745,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
     
+        Object.defineProperty(TEELabyrinthReadBundle.prototype, "_waCanonicalUserFbid", {
+            get: $util.oneOfGetter($oneOfFields = ["waCanonicalUserFbid"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         TEELabyrinthReadBundle.create = function create(properties) {
             return new TEELabyrinthReadBundle(properties);
         };
@@ -123765,6 +123771,8 @@ export const proto = $root.proto = (() => {
             }
             if (m.orfClientKey != null && Object.hasOwnProperty.call(m, "orfClientKey"))
                 w.uint32(42).bytes(m.orfClientKey);
+            if (m.waCanonicalUserFbid != null && Object.hasOwnProperty.call(m, "waCanonicalUserFbid"))
+                w.uint32(48).uint64(m.waCanonicalUserFbid);
             return w;
         };
     
@@ -123803,6 +123811,10 @@ export const proto = $root.proto = (() => {
                 }
                 case 5: {
                             m.orfClientKey = r.bytes();
+                            break;
+                }
+                case 6: {
+                            m.waCanonicalUserFbid = r.uint64();
                             break;
                 }
                 default:
@@ -123863,6 +123875,16 @@ export const proto = $root.proto = (() => {
                 else if (d.orfClientKey.length >= 0)
                     m.orfClientKey = d.orfClientKey;
             }
+            if (d.waCanonicalUserFbid != null) {
+                if ($util.Long)
+                    (m.waCanonicalUserFbid = $util.Long.fromValue(d.waCanonicalUserFbid)).unsigned = true;
+                else if (typeof d.waCanonicalUserFbid === "string")
+                    m.waCanonicalUserFbid = parseInt(d.waCanonicalUserFbid, 10);
+                else if (typeof d.waCanonicalUserFbid === "number")
+                    m.waCanonicalUserFbid = d.waCanonicalUserFbid;
+                else if (typeof d.waCanonicalUserFbid === "object")
+                    m.waCanonicalUserFbid = new $util.LongBits(d.waCanonicalUserFbid.low >>> 0, d.waCanonicalUserFbid.high >>> 0).toNumber(true);
+            }
             return m;
         };
     
@@ -123903,6 +123925,14 @@ export const proto = $root.proto = (() => {
                 d.orfClientKey = o.bytes === String ? $util.base64.encode(m.orfClientKey, 0, m.orfClientKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.orfClientKey) : m.orfClientKey;
                 if (o.oneofs)
                     d._orfClientKey = "orfClientKey";
+            }
+            if (m.waCanonicalUserFbid != null && m.hasOwnProperty("waCanonicalUserFbid")) {
+                if (typeof m.waCanonicalUserFbid === "number")
+                    d.waCanonicalUserFbid = o.longs === String ? String(m.waCanonicalUserFbid) : m.waCanonicalUserFbid;
+                else
+                    d.waCanonicalUserFbid = o.longs === String ? longToString(m.waCanonicalUserFbid, true) : o.longs === Number ? longToNumber(m.waCanonicalUserFbid, true) : m.waCanonicalUserFbid;
+                if (o.oneofs)
+                    d._waCanonicalUserFbid = "waCanonicalUserFbid";
             }
             return d;
         };
