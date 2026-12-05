@@ -163,3 +163,4 @@ export const TimeMs = {
     Day: 24 * 60 * 60 * 1000,
     Week: 7 * 24 * 60 * 60 * 1000
 };
+export const BOT_RENDERING_CONFIG_METADATA = { bloksVersioningId: '6e955f4ffe31e9c45cd7702090f9b02107f6ef04bbbae6062a2d9c9b99e03f05', pixelDensity: 2.75 };

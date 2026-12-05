@@ -354,6 +354,19 @@ export const decryptMessageNode = (stanza, meId, meLid, repository, logger) => {
                     if (attrs.count && tag === 'enc') {
                         fullMessage.retryCount = Number(attrs.count);
                     }
+                    if (tag === 'enc' && attrs.type === 'msmsg' && stanza.attrs._msmsgDecrypted) {
+                        // Meta AI bot message, already decrypted by the receive handler
+                        decryptables += 1;
+                        let botMsg = stanza.attrs._msmsgDecrypted;
+                        botMsg = botMsg.deviceSentMessage?.message || botMsg;
+                        if (fullMessage.message) {
+                            Object.assign(fullMessage.message, botMsg);
+                        }
+                        else {
+                            fullMessage.message = botMsg;
+                        }
+                        continue;
+                    }
                     if (tag !== 'enc' && tag !== 'plaintext') {
                         continue;
                     }

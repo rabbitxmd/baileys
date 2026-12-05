@@ -5,6 +5,8 @@ import { getBinaryNodeChild, getBinaryNodeChildren, isJidGroup, isLidUser, isPnU
 import { createReportingInfoStore } from '../Store/reporting-info-store.js';
 import { REPORT_REASON_CODES, REPORT_SPAM_FLOWS, buildSimpleReportNode, buildSpamReportIq, parseSpamReportResponse, resolveReportContext } from '../Utils/spam-report-utils.js';
 import { checkStatusWA } from '../Utils/ban-check.js';
+import { metaTyping, sendMetaComposited } from '../Utils/meta-compositing.js';
+import { replayPlanning, replayPlanningOnly } from '../Utils/bot-planning-replay.js';
 import { executeWMexQuery } from './mex.js';
 import { extractGroupMetadata } from './groups.js';
 
@@ -261,7 +263,13 @@ export const attachExtras = (sock, config = {}) => {
     if (sock.getNewsletterStatusUpdates) statusApi.newsletterFetchStatusUpdates = (jid, options) => sock.getNewsletterStatusUpdates(jid, options);
 
     const banApi = { checkStatusWA };
-    for (const api of [accountApi, usernameApi, aiGroupApi, reportApi, statusApi, banApi]) {
+    const metaApi = {
+        metaTyping: (jid, opts) => metaTyping(sock, jid, opts),
+        sendMetaComposited: (jid, content, opts) => sendMetaComposited(sock, jid, content, opts),
+        replayPlanning: (jid, steps, finalContent, opts) => replayPlanning(sock, jid, steps, finalContent, opts),
+        replayPlanningOnly: (jid, steps, opts) => replayPlanningOnly(sock, jid, steps, opts)
+    };
+    for (const api of [accountApi, usernameApi, aiGroupApi, reportApi, statusApi, banApi, metaApi]) {
         for (const [name, fn] of Object.entries(api)) {
             if (!(name in sock)) sock[name] = fn;
         }

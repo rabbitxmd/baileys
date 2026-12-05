@@ -52,6 +52,7 @@ export type AuthenticationCreds = SignalCreds & {
     account?: proto.IADVSignedDeviceIdentity;
     signalIdentities?: SignalIdentity[];
     myAppStateKeyId?: string;
+    nctSalt?: Uint8Array;
     firstUnuploadedPreKeyId: number;
     nextPreKeyId: number;
     lastAccountSyncTimestamp?: number;

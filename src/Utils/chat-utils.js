@@ -818,6 +818,9 @@ export const processSyncAction = (syncAction, ev, me, initialSyncOpts, logger) =
             value: action.privacySettingChannelsPersonalisedRecommendationAction
         });
     }
+    else if (action?.nctSaltSyncAction) {
+        ev.emit('creds.update', { nctSalt: action.nctSaltSyncAction.salt });
+    }
     else if (action?.groupHistoryToggleAction) {
         ev.emit('groups.update', [
             {

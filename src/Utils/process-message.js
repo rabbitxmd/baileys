@@ -286,6 +286,9 @@ const processMessage = async (message, { shouldProcessHistoryMsg, placeholderRes
                         });
                     }
                     const data = await downloadAndProcessHistorySyncNotification(histNotification, options, logger);
+                    if (data.nctSalt?.length && Buffer.compare(Buffer.from(creds.nctSalt ?? []), Buffer.from(data.nctSalt)) !== 0) {
+                        ev.emit('creds.update', { nctSalt: data.nctSalt });
+                    }
                     if (data.lidPnMappings?.length) {
                         logger?.debug({ count: data.lidPnMappings.length }, 'processing LID-PN mappings from history sync');
                         await signalRepository.lidMapping

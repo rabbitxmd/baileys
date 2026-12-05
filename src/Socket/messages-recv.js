@@ -5,6 +5,7 @@ import { randomBytes } from 'crypto';
 import { proto } from '../../WAProto/index.js';
 import { DEFAULT_CACHE_TTLS, DEFAULT_CONNECTION_CONFIG, KEY_BUNDLE_TYPE, MIN_PREKEY_COUNT, PLACEHOLDER_MAX_AGE_SECONDS, STATUS_EXPIRY_SECONDS } from '../Defaults/index.js';
 import { ReachoutTimelockEnforcementType, WAMessageStatus, WAMessageStubType } from '../Types/index.js';
+import { decodeDecryptedMsmsgMessage, decryptMsmsgBotMessage } from '../Utils/meta-ai-msmsg.js';
 import { createReportingInfoStore } from '../Store/reporting-info-store.js';
 import { extractMessageText, extractReportingInfoFromStanza } from '../Utils/spam-report-utils.js';
 import { getContentType } from '../Utils/messages.js';
@@ -1329,9 +1330,41 @@ export const makeMessagesRecvSocket = (config) => {
         const encNode = getBinaryNodeChild(node, 'enc');
 
         if (encNode?.attrs.type === 'msmsg') {
-            logger.debug({ key: node.attrs.key }, 'ignored msmsg');
-            await sendMessageAck(node, NACK_REASONS.MissingMessageSecret);
-            return;
+            const encIv = getBinaryNodeChildBuffer(encNode, 'enc_iv');
+            const encPayload = getBinaryNodeChildBuffer(encNode, 'enc_p') || (Buffer.isBuffer(encNode.content) ? encNode.content : undefined);
+            if (!encIv || !encPayload) {
+                logger.debug({ id: node.attrs.id, from: node.attrs.from }, 'msmsg is missing enc_iv or enc_p, cannot decrypt');
+                await sendMessageAck(node, NACK_REASONS.MissingMessageSecret);
+                return;
+            }
+            try {
+                // config.getMsmsgSecret(node) can supply the real message secret, otherwise the stored app state key id is tried
+                const custom = await config.getMsmsgSecret?.(node);
+                const stored = authState.creds.myAppStateKeyId ? Buffer.from(authState.creds.myAppStateKeyId, 'base64') : undefined;
+                const messageSecret = custom || stored;
+                if (!messageSecret) {
+                    logger.debug({ key: node.attrs.key }, 'no message secret for msmsg, skipping');
+                    await sendMessageAck(node, NACK_REASONS.MissingMessageSecret);
+                    return;
+                }
+                const messageKey = {
+                    participant: node.attrs.participant || node.attrs.from,
+                    meId: authState.creds.me.id,
+                    meLid: authState.creds.me.lid,
+                    conversationJid: node.attrs.from,
+                    senderJid: node.attrs.participant,
+                    stanzaId: node.attrs.id,
+                    targetId: node.attrs.id
+                };
+                const decrypted = await decryptMsmsgBotMessage(messageSecret, messageKey, { encPayload, encIv });
+                node.attrs._msmsgDecrypted = decodeDecryptedMsmsgMessage(decrypted);
+                logger.debug({ key: node.attrs.key }, 'decrypted msmsg bot message');
+            }
+            catch (err) {
+                logger.warn({ err, id: node.attrs.id }, 'failed to decrypt msmsg bot message');
+                await sendMessageAck(node, NACK_REASONS.MissingMessageSecret);
+                return;
+            }
         }
         let acked = false;
         try {

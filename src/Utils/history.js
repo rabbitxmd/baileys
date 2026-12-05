@@ -112,6 +112,7 @@ export const processHistoryMessage = (item, logger) => {
         lidPnMappings,
         pastParticipants: item.pastParticipants,
         syncType: item.syncType,
+        nctSalt: item.nctSalt || undefined,
         progress: item.progress
     };
 };

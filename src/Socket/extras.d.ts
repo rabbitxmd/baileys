@@ -12,6 +12,10 @@ export interface BanCheckResult {
     banInfo: null | { banType: 'temporary' | 'permanent'; violationType: string | null; violationReason: string; canAppeal: boolean; appealToken: string; banTime: number | null; banDate: string | null; appealStatus: string | null; appealCreatedAt: string | null };
 }
 export interface WASocketExtras {
+    metaTyping(jid: string, options?: any): Promise<any>;
+    sendMetaComposited(jid: string, content: any, options?: any): Promise<any>;
+    replayPlanning(jid: string, steps: any[], finalContent: any, options?: any): Promise<any>;
+    replayPlanningOnly(jid: string, steps: any[], options?: any): Promise<any>;
     checkStatusWA(phoneNumber: string, options?: { version?: number[]; timeoutMs?: number }): Promise<BanCheckResult>;
     fetchUserPictureInfo(jid: string): Promise<any>;
     setProfilePictureMex(imageBase64: string, type?: string): Promise<any>;

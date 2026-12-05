@@ -6421,3 +6421,25 @@ await sock.newsletterFetchStatus(newsletterJid, { count: 20 })
 ```
 
 These calls use WhatsApp endpoints that were ported from another fork and have not been tested against the live server.
+
+## Meta AI helpers
+
+```js
+// Planning animation: shows steps, ticks them off one by one, then sends the answer
+import { buildSteps, generateTableContent } from '@whiskeysockets/baileys'
+await sock.replayPlanning(jid, buildSteps(['Searching', 'Reading sources', 'Writing']), { text: 'Done.' })
+await sock.sendMetaComposited(jid, { text: 'Hello' }, { thinkingMs: 1500 })
+
+// Rich bot-style content (table, list, code block, LaTeX)
+const { message, messageId } = generateTableContent('Prices', ['Item', 'Cost'], [['Tea', 10]], quotedMsg)
+await sock.relayMessage(jid, message, { messageId })
+
+// Receiving Meta AI replies (msmsg): pass the real secret if you have it
+const sock = makeWASocket({ getMsmsgSecret: async (node) => secretBuffer })
+
+// Record every event to a file and replay it later
+import { captureEventStream, readAndEmitEventStream } from '@whiskeysockets/baileys'
+captureEventStream(sock.ev, './events.jsonl')
+```
+
+Notes: the msmsg decrypt falls back to the stored app state key id when `getMsmsgSecret` is not set, and that default is untested against real Meta AI replies. When a contact has no tctoken, a `cstoken` is attached to 1:1 messages if the account has a stored `nctSalt`.

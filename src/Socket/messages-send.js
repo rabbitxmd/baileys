@@ -1,4 +1,5 @@
 /* RabbitXmd Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { generateCsToken } from '../Utils/cstoken.js';
 import { TTLCache } from '../Utils/ttl-cache.js';
 import { Boom } from '@hapi/boom';
 import { randomBytes } from 'crypto';
@@ -926,6 +927,21 @@ export const makeMessagesSocket = (config) => {
                     attrs: {},
                     content: tcTokenBuffer
                 });
+            }
+            else if (is1on1Send && authState.creds.nctSalt?.length) {
+                try {
+                    const csToken = await generateCsToken({
+                        jid: destinationJid,
+                        nctSalt: authState.creds.nctSalt,
+                        getLIDForPN: signalRepository.lidMapping.getLIDForPN.bind(signalRepository.lidMapping)
+                    });
+                    if (csToken?.length) {
+                        stanza.content.push({ tag: 'cstoken', attrs: {}, content: csToken });
+                    }
+                }
+                catch (err) {
+                    logger.debug({ jid: destinationJid, err: err?.message }, 'failed to build cstoken');
+                }
             }
             let alreadyHasBizNode = false;
             if (additionalNodes && additionalNodes.length > 0) {
