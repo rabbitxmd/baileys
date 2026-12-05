@@ -11,7 +11,11 @@ export interface BanCheckResult {
     isNeedOfficialWa: boolean;
     banInfo: null | { banType: 'temporary' | 'permanent'; violationType: string | null; violationReason: string; canAppeal: boolean; appealToken: string; banTime: number | null; banDate: string | null; appealStatus: string | null; appealCreatedAt: string | null };
 }
+import type { GroupMember, GroupPrivateOptions, GroupPrivateResult } from '../Utils/group-private.js';
+
 export interface WASocketExtras {
+    sendGroupPerUser(groupJid: string, build: (member: GroupMember) => any, opts?: GroupPrivateOptions & { only?: string[] }): Promise<GroupPrivateResult>;
+    sendGroupPrivate(groupJid: string, content: any, opts: GroupPrivateOptions & { to: string | string[] }): Promise<GroupPrivateResult>;
     sendPoll(jid: string, name: string, values: string[], multiSelect?: boolean, opts?: any): Promise<any>;
     sendAlbum(jid: string, items: any[], quoted?: any, opts?: any): Promise<any>;
     sendEvent(jid: string, data: any, quoted?: any, opts?: any): Promise<any>;

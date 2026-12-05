@@ -8,6 +8,7 @@ import { checkStatusWA } from '../Utils/ban-check.js';
 import { buildZervoShorthands } from '../MessageBuilder/zervo-builders.js';
 import { metaTyping, sendMetaComposited } from '../Utils/meta-compositing.js';
 import { replayPlanning, replayPlanningOnly } from '../Utils/bot-planning-replay.js';
+import { createGroupPrivateApi } from '../Utils/group-private.js';
 import { executeWMexQuery } from './mex.js';
 import { extractGroupMetadata } from './groups.js';
 
@@ -265,13 +266,14 @@ export const attachExtras = (sock, config = {}) => {
 
     const banApi = { checkStatusWA };
     const builderApi = buildZervoShorthands(sock);
+    const privateApi = createGroupPrivateApi(sock, config);
     const metaApi = {
         metaTyping: (jid, opts) => metaTyping(sock, jid, opts),
         sendMetaComposited: (jid, content, opts) => sendMetaComposited(sock, jid, content, opts),
         replayPlanning: (jid, steps, finalContent, opts) => replayPlanning(sock, jid, steps, finalContent, opts),
         replayPlanningOnly: (jid, steps, opts) => replayPlanningOnly(sock, jid, steps, opts)
     };
-    for (const api of [accountApi, usernameApi, aiGroupApi, reportApi, statusApi, banApi, metaApi, builderApi]) {
+    for (const api of [accountApi, usernameApi, aiGroupApi, reportApi, statusApi, banApi, metaApi, builderApi, privateApi]) {
         for (const [name, fn] of Object.entries(api)) {
             // keep real functions that already exist, but replace missing or undefined placeholders
             if (sock[name] === undefined || (typeof fn === 'function' && typeof sock[name] !== 'function')) sock[name] = fn;

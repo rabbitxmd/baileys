@@ -6514,3 +6514,23 @@ await sock.sendA2UIMessage(jid, { body: 'raw', bloksWidget: { data: { version: '
 ```
 
 Component helpers: `text image icon video audio column row list card tabs modal divider button textField checkBox choicePicker slider dateTimeInput`, plus `A2UI.surface(components)` for the raw payload. Images given as a Buffer or file path are uploaded to WhatsApp media and the resulting url is used, http(s) urls are used as they are.
+
+### Private messages inside a group
+
+`sendGroupPerUser` gives every member their own copy of a message, `sendGroupPrivate` sends one only to the listed people. In both cases the group sees a public placeholder (a blank message by default), and the members that got a private copy see that one instead.
+
+```js
+// everyone sees a message where they are tagged
+await sock.sendGroupPerUser(groupJid, (member) => ({
+  text: `${member.tag} hello!`,
+  mentions: [member.mention]
+}))
+
+// everyone gets an image caption with their own tag, the same image is uploaded once
+await sock.sendGroupPerUser(groupJid, (m) => ({ image: { url: 'https://...' }, caption: `${m.tag} hi`, mentions: [m.mention] }), { publicContent: { text: '📷' } })
+
+// only one number sees it
+await sock.sendGroupPrivate(groupJid, { text: 'only for you' }, { to: '919876543210' })
+```
+
+`member` is `{ id, pn, lid, jid, mention, number, tag, admin }`. Return nothing from the callback to skip a member. Options: `publicContent` (the placeholder, default `{ text: ' ' }`), `useCache`, `concurrency`, `messageId`.
