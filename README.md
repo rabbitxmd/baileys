@@ -6443,3 +6443,24 @@ captureEventStream(sock.ev, './events.jsonl')
 ```
 
 Notes: the msmsg decrypt falls back to the stored app state key id when `getMsmsgSecret` is not set, and that default is untested against real Meta AI replies. When a contact has no tctoken, a `cstoken` is attached to 1:1 messages if the account has a stored `nctSalt`.
+
+## More builders
+
+```js
+// Poll (sends through sendMessage, validates name and at least 2 options)
+await sock.sendPoll(jid, 'Lunch?', ['Rice', 'Noodles'], false)   // true = multi-select
+
+// Album: 2 or more image/video items, each sent after the album header
+await sock.sendAlbum(jid, [{ image: { url: 'https://...' }, caption: 'one' }, { video: { url: 'https://...' } }])
+
+// Event
+await sock.sendEvent(jid, { name: 'Meetup', description: 'Chai', startTime: 1767225600 })
+
+// Payment request (default currency is USD now)
+await sock.sendPaymentRequest(jid, { amount: 5, currency: 'USD', note: 'Dinner' })
+
+// Order
+await sock.sendOrder(jid, { orderId: '1001', orderTitle: 'Tea', itemCount: 2, totalAmount1000: 5000, totalCurrencyCode: 'USD' })
+```
+
+Not included yet: VerticalAlbum, GridImage, VideoGrid, A2UI, StickerPack, Interactive.

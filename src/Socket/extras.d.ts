@@ -12,6 +12,11 @@ export interface BanCheckResult {
     banInfo: null | { banType: 'temporary' | 'permanent'; violationType: string | null; violationReason: string; canAppeal: boolean; appealToken: string; banTime: number | null; banDate: string | null; appealStatus: string | null; appealCreatedAt: string | null };
 }
 export interface WASocketExtras {
+    sendPoll(jid: string, name: string, values: string[], multiSelect?: boolean, opts?: any): Promise<any>;
+    sendAlbum(jid: string, items: any[], quoted?: any, opts?: any): Promise<any>;
+    sendEvent(jid: string, data: any, quoted?: any, opts?: any): Promise<any>;
+    sendPaymentRequest(jid: string, data: any, quoted?: any): Promise<any>;
+    sendOrder(jid: string, data: any, quoted?: any): Promise<any>;
     metaTyping(jid: string, options?: any): Promise<any>;
     sendMetaComposited(jid: string, content: any, options?: any): Promise<any>;
     replayPlanning(jid: string, steps: any[], finalContent: any, options?: any): Promise<any>;

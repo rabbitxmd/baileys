@@ -1,6 +1,6 @@
 {
   "name": "@whiskeysockets/baileys",
-  "version": "1.4.12-rabbitxmd.10",
+  "version": "1.4.12-rabbitxmd.11",
   "description": "RabbitXmd Baileys — an independently maintained Baileys distribution with integrated MessageBuilder and interactive messaging features.",
   "main": "src/index.js",
   "types": "src/index.d.ts",
