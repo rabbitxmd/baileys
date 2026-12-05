@@ -6463,4 +6463,16 @@ await sock.sendPaymentRequest(jid, { amount: 5, currency: 'USD', note: 'Dinner' 
 await sock.sendOrder(jid, { orderId: '1001', orderTitle: 'Tea', itemCount: 2, totalAmount1000: 5000, totalCurrencyCode: 'USD' })
 ```
 
-Not included yet: VerticalAlbum, GridImage, VideoGrid, A2UI, StickerPack, Interactive.
+// Interactive buttons (url / call / quick reply)
+await sock.sendInteractive(jid, { body: 'Hi', footer: 'bot', buttons: [{ text: 'Site', url: 'https://example.com' }, { text: 'Yes', id: 'yes' }] })
+
+// Sticker pack (batched automatically when large)
+await sock.sendStickerPack(jid, { name: 'My pack', stickers: [...] }, { packName: 'Pack', packPublisher: 'me' })
+
+// Rich grids (AI rich response)
+await sock.sendVerticalAlbum(jid, [{ image: 'https://...' }, { video: { url: 'https://...' } }])
+await sock.sendGridImage(jid, ['https://...', 'https://...'])
+await sock.sendVideoGrid(jid, [{ url: 'https://...' }, { url: 'https://...' }])
+```
+
+Not included yet: A2UI (needs its icon and enum table ported first).

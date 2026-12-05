@@ -343,7 +343,7 @@ const prepareProductMessage = async (message, options) => {
     return content;
 };
 
-const prepareStickerPackMessage = async (message, options) => {
+export const prepareStickerPackMessage = async (message, options) => {
     const { cover, stickers = [], name = '📦 Sticker Pack', publisher = 'GitHub: rabbitxmd', description = '🏷️ rabbitxmd/baileys' } = message;
     if (stickers.length > 60) {
         throw new Boom('Sticker pack exceeds the maximum limit of 60 stickers', { statusCode: 400 });

@@ -50,5 +50,31 @@ export declare class Order {
     setToken(token: string): this;
     send(jid: string, opts?: any): Promise<any>;
 }
-export declare const ZERVO_BUILDERS: { Poll: typeof Poll; Album: typeof Album; Event: typeof Event; Payment: typeof Payment; Order: typeof Order };
+export declare class Interactive {
+    constructor(client: any);
+    from(data: any): this;
+    send(jid: string, opts?: any): Promise<any>;
+}
+export declare class StickerPack {
+    constructor(client: any);
+    from(data: any): this;
+    setStickers(s: any[]): this;
+    send(jid: string, opts?: any): Promise<any>;
+}
+export declare class VerticalAlbum {
+    constructor(client: any);
+    from(data: any): this;
+    send(jid: string, opts?: any): Promise<any>;
+}
+export declare class GridImage {
+    constructor(client: any);
+    from(data: any): this;
+    send(jid: string, opts?: any): Promise<any>;
+}
+export declare class VideoGrid {
+    constructor(client: any);
+    from(data: any): this;
+    send(jid: string, opts?: any): Promise<any>;
+}
+export declare const ZERVO_BUILDERS: { Poll: typeof Poll; Album: typeof Album; Event: typeof Event; Payment: typeof Payment; Order: typeof Order; Interactive: typeof Interactive; StickerPack: typeof StickerPack; VerticalAlbum: typeof VerticalAlbum; GridImage: typeof GridImage; VideoGrid: typeof VideoGrid };
 export declare const buildZervoShorthands: (sock: any) => Record<string, (...args: any[]) => Promise<any>>;

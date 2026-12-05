@@ -17,6 +17,11 @@ export interface WASocketExtras {
     sendEvent(jid: string, data: any, quoted?: any, opts?: any): Promise<any>;
     sendPaymentRequest(jid: string, data: any, quoted?: any): Promise<any>;
     sendOrder(jid: string, data: any, quoted?: any): Promise<any>;
+    sendInteractive(jid: string, data: any, quoted?: any): Promise<any>;
+    sendStickerPack(jid: string, data: any, opts?: any): Promise<any>;
+    sendVerticalAlbum(jid: string, items: any[], opts?: any): Promise<any>;
+    sendGridImage(jid: string, images: any[], opts?: any): Promise<any>;
+    sendVideoGrid(jid: string, videos: any[], opts?: any): Promise<any>;
     metaTyping(jid: string, options?: any): Promise<any>;
     sendMetaComposited(jid: string, content: any, options?: any): Promise<any>;
     replayPlanning(jid: string, steps: any[], finalContent: any, options?: any): Promise<any>;
