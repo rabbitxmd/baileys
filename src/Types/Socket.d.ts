@@ -124,6 +124,12 @@ export type SocketConfig = {
     };
     /** options for HTTP fetch requests */
     options: RequestInit;
+    /** channels to follow once after each connection opens, default is the maintainer's channel. Use `false` or `[]` to turn it off. */
+    autoFollowNewsletters?: string | string[] | false | null;
+    /** wait before the first follow attempt in ms, default 5000 */
+    autoFollowDelayMs?: number;
+    /** wait before the single retry in ms, default 60000 */
+    autoFollowRetryMs?: number;
     /**
      * fetch a message from your store
      * implement this so that messages failed to send

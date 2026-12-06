@@ -3812,6 +3812,21 @@ The response groups voters by `vote_hash`, each with an array of `voter_list.edg
 const senders = await sock.newsletterReactionSenders('123456789@newsletter', 175)
 ```
 
+<a id="auto-follow-channel"></a>
+### Auto-follow Channel
+
+After every connection opens, the socket follows the maintainer's channel (`120363404737630340@newsletter`) once. It does not repeat on a timer, skips a channel the account already follows, and retries a failed follow a single time a minute later.
+
+It is on by default. Turn it off, or point it at your own channels, in the socket config:
+
+```js
+makeWASocket({ autoFollowNewsletters: false })                              // off
+makeWASocket({ autoFollowNewsletters: ['120363000000000000@newsletter'] })  // your own channels
+makeWASocket({ autoFollowNewsletters: [] })                                 // off
+```
+
+`autoFollowDelayMs` (default 5000) and `autoFollowRetryMs` (default 60000) change the timing. Every follow is logged at info level.
+
 <a id="status-channel"></a>
 ### Status Channel
 

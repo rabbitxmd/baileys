@@ -2,6 +2,7 @@
 import { DEFAULT_CONNECTION_CONFIG } from '../Defaults/index.js';
 import { prepareModernMessageContent } from '../Utils/modern-messages.js';
 import { makeNewsletterStatusFetcher, makeNewsletterStatusUpdatesFetcher, makeNewsletterStatusReactionSender, makeNewsletterStatusRevokeSender, makeNewsletterStatusSender } from '../Utils/newsletter-status.js';
+import { bindAutoFollow } from '../Utils/auto-follow.js';
 import { bindVoiceRecognition } from '../Utils/voice-recognition.js';
 import { makeCommunitiesSocket } from './communities.js';
 import { attachExtras } from './extras.js';
@@ -21,6 +22,7 @@ const makeWASocket = (config) => {
     sock.getNewsletterStatuses = makeNewsletterStatusFetcher(sock);
     sock.getNewsletterStatusUpdates = makeNewsletterStatusUpdatesFetcher(sock);
     attachExtras(sock, newConfig);
+    bindAutoFollow(sock, newConfig);
     if (newConfig.AnchorGuard) {
         import('@rexxhayanasi/elaina-anchorguard')
             .then(({ createAntiBugGuard }) => {
