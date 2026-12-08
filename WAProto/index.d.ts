@@ -12219,6 +12219,7 @@ export namespace proto {
     }
 
     interface IMsgOpaqueData {
+        openingEncryptionNoticeOrigin?: (number|null);
         reportingTokenContentInfo?: (proto.MsgOpaqueData.IReportingTokenContentInfo|null);
         sharableEventInviteStatus?: (string|null);
         sharableEventInviteLocationName?: (string|null);
@@ -12287,6 +12288,7 @@ export namespace proto {
     }
 
     class MsgOpaqueData implements IMsgOpaqueData {
+        public openingEncryptionNoticeOrigin?: (number|null);
         public reportingTokenContentInfo?: (proto.MsgOpaqueData.IReportingTokenContentInfo|null);
         public sharableEventInviteStatus?: (string|null);
         public sharableEventInviteLocationName?: (string|null);
@@ -14044,12 +14046,16 @@ export namespace proto {
     }
 
     interface IGroupRootKey {
+        createdTimestampMs?: (number|Long|null);
+        keySource?: (number|null);
         keyId?: (string|null);
         rootKey?: (Uint8Array|null);
         isCurrent?: (boolean|null);
     }
 
     class GroupRootKey implements IGroupRootKey {
+        public createdTimestampMs?: (number|Long|null);
+        public keySource?: (number|null);
         constructor(p?: proto.IGroupRootKey);
         public keyId?: (string|null);
         public rootKey?: (Uint8Array|null);

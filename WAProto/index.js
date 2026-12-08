@@ -87894,6 +87894,7 @@ export const proto = $root.proto = (() => {
         MsgOpaqueData.prototype.sharableEventInviteLastUpdatedTsUsec = null;
         MsgOpaqueData.prototype.reportingTokenContentInfo = null;
         MsgOpaqueData.prototype.pollShuffleOptions = null;
+        MsgOpaqueData.prototype.openingEncryptionNoticeOrigin = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -88270,6 +88271,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(MsgOpaqueData.prototype, "_openingEncryptionNoticeOrigin", {
+            get: $util.oneOfGetter($oneOfFields = ["openingEncryptionNoticeOrigin"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         MsgOpaqueData.create = function create(properties) {
             return new MsgOpaqueData(properties);
         };
@@ -88409,6 +88415,8 @@ export const proto = $root.proto = (() => {
                 $root.proto.MsgOpaqueData.ReportingTokenContentInfo.encode(m.reportingTokenContentInfo, w.uint32(554).fork()).ldelim();
             if (m.pollShuffleOptions != null && Object.hasOwnProperty.call(m, "pollShuffleOptions"))
                 w.uint32(560).bool(m.pollShuffleOptions);
+            if (m.openingEncryptionNoticeOrigin != null && Object.hasOwnProperty.call(m, "openingEncryptionNoticeOrigin"))
+                w.uint32(568).int32(m.openingEncryptionNoticeOrigin);
             return w;
         };
 
@@ -88687,6 +88695,10 @@ export const proto = $root.proto = (() => {
                             m.pollShuffleOptions = r.bool();
                             break;
                 }
+                case 71: {
+                        m.openingEncryptionNoticeOrigin = r.int32();
+                        break;
+                    }
                 default:
                     r.skipType(t & 7, n);
                     break;
@@ -89020,6 +89032,9 @@ export const proto = $root.proto = (() => {
             }
             if (d.pollShuffleOptions != null) {
                 m.pollShuffleOptions = Boolean(d.pollShuffleOptions);
+            }
+            if (d.openingEncryptionNoticeOrigin != null) {
+                m.openingEncryptionNoticeOrigin = d.openingEncryptionNoticeOrigin >>> 0;
             }
             return m;
         };
@@ -89377,6 +89392,11 @@ export const proto = $root.proto = (() => {
                 d.pollShuffleOptions = m.pollShuffleOptions;
                 if (o.oneofs)
                     d._pollShuffleOptions = "pollShuffleOptions";
+            }
+            if (m.openingEncryptionNoticeOrigin != null && m.hasOwnProperty("openingEncryptionNoticeOrigin")) {
+                d.openingEncryptionNoticeOrigin = m.openingEncryptionNoticeOrigin;
+                if (o.oneofs)
+                    d._openingEncryptionNoticeOrigin = "openingEncryptionNoticeOrigin";
             }
             return d;
         };
@@ -99772,6 +99792,8 @@ export const proto = $root.proto = (() => {
         GroupRootKey.prototype.rootKey = null;
         GroupRootKey.prototype.isCurrent = null;
 
+        GroupRootKey.prototype.createdTimestampMs = null;
+        GroupRootKey.prototype.keySource = null;
         let $oneOfFields;
 
         Object.defineProperty(GroupRootKey.prototype, "_keyId", {
@@ -99789,6 +99811,16 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(GroupRootKey.prototype, "_createdTimestampMs", {
+            get: $util.oneOfGetter($oneOfFields = ["createdTimestampMs"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(GroupRootKey.prototype, "_keySource", {
+            get: $util.oneOfGetter($oneOfFields = ["keySource"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         GroupRootKey.create = function create(properties) {
             return new GroupRootKey(properties);
         };
@@ -99802,6 +99834,10 @@ export const proto = $root.proto = (() => {
                 w.uint32(18).bytes(m.rootKey);
             if (m.isCurrent != null && Object.hasOwnProperty.call(m, "isCurrent"))
                 w.uint32(24).bool(m.isCurrent);
+            if (m.createdTimestampMs != null && Object.hasOwnProperty.call(m, "createdTimestampMs"))
+                w.uint32(32).int64(m.createdTimestampMs);
+            if (m.keySource != null && Object.hasOwnProperty.call(m, "keySource"))
+                w.uint32(40).int32(m.keySource);
             return w;
         };
 
@@ -99828,6 +99864,14 @@ export const proto = $root.proto = (() => {
                     }
                 case 3: {
                         m.isCurrent = r.bool();
+                        break;
+                    }
+                case 4: {
+                        m.createdTimestampMs = r.int64();
+                        break;
+                    }
+                case 5: {
+                        m.keySource = r.int32();
                         break;
                     }
                 default:
@@ -99858,6 +99902,19 @@ export const proto = $root.proto = (() => {
             if (d.isCurrent != null) {
                 m.isCurrent = Boolean(d.isCurrent);
             }
+            if (d.createdTimestampMs != null) {
+                if ($util.Long)
+                    (m.createdTimestampMs = $util.Long.fromValue(d.createdTimestampMs)).unsigned = false;
+                else if (typeof d.createdTimestampMs === "string")
+                    m.createdTimestampMs = parseInt(d.createdTimestampMs, 10);
+                else if (typeof d.createdTimestampMs === "number")
+                    m.createdTimestampMs = d.createdTimestampMs;
+                else if (typeof d.createdTimestampMs === "object")
+                    m.createdTimestampMs = new $util.LongBits(d.createdTimestampMs.low >>> 0, d.createdTimestampMs.high >>> 0).toNumber(false);
+            }
+            if (d.keySource != null) {
+                m.keySource = d.keySource >>> 0;
+            }
             return m;
         };
 
@@ -99879,6 +99936,19 @@ export const proto = $root.proto = (() => {
                 d.isCurrent = m.isCurrent;
                 if (o.oneofs)
                     d._isCurrent = "isCurrent";
+            }
+            if (m.createdTimestampMs != null && m.hasOwnProperty("createdTimestampMs")) {
+                if (typeof m.createdTimestampMs === "number")
+                    d.createdTimestampMs = o.longs === String ? String(m.createdTimestampMs) : m.createdTimestampMs;
+                else
+                    d.createdTimestampMs = o.longs === String ? longToString(m.createdTimestampMs, false) : o.longs === Number ? longToNumber(m.createdTimestampMs, false) : m.createdTimestampMs;
+                if (o.oneofs)
+                    d._createdTimestampMs = "createdTimestampMs";
+            }
+            if (m.keySource != null && m.hasOwnProperty("keySource")) {
+                d.keySource = m.keySource;
+                if (o.oneofs)
+                    d._keySource = "keySource";
             }
             return d;
         };
