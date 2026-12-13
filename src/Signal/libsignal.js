@@ -10,6 +10,7 @@ import { SenderKeyName } from './Group/sender-key-name.js';
 import { SenderKeyRecord } from './Group/sender-key-record.js';
 import { GroupCipher, GroupSessionBuilder, SenderKeyDistributionMessage } from './Group/index.js';
 import { LIDMappingStore } from './lid-mapping.js';
+import { loadRustGroupBridge, senderKeyRecordProtoToJson } from './rust-group.js';
 
 function extractIdentityFromPkmsg(ciphertext) {
     try {
@@ -41,6 +42,41 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
         ttlAutopurge: true,
         updateAgeOnGet: true
     });
+    // Storage handed to the optional Rust group cipher. Sender keys use the same auth store
+    // entries as the JS implementation, so either side can read what the other wrote.
+    const rustStorage = {
+        loadSession: async () => undefined,
+        storeSession: async () => { },
+        loadSenderKey: async (keyId) => {
+            const { [keyId]: key } = await auth.keys.get('sender-key', [keyId]);
+            return key ? new Uint8Array(key) : undefined;
+        },
+        storeSenderKey: async (keyId, record) => {
+            await auth.keys.set({ 'sender-key': { [keyId]: senderKeyRecordProtoToJson(record) } });
+        },
+        getOurIdentity: () => storage.getOurIdentity(),
+        getOurRegistrationId: () => storage.getOurRegistrationId(),
+        isTrustedIdentity: async () => true,
+        loadPreKey: async () => undefined,
+        removePreKey: async () => { },
+        loadSignedPreKey: async () => undefined
+    };
+    const rustAddress = (bridge, senderName) => new bridge.ProtocolAddress(senderName.getSender().id, senderName.getSender().deviceId);
+    const rustSenderKeyName = (bridge, senderName) => new bridge.SenderKeyName(senderName.getGroupId(), rustAddress(bridge, senderName));
+    // Runs `operation` on the Rust bridge when it is installed, otherwise (or if it throws) `fallback`.
+    const withRustGroup = async (operation, fallback) => {
+        const bridge = await loadRustGroupBridge();
+        if (!bridge) {
+            return fallback();
+        }
+        try {
+            return await operation(bridge);
+        }
+        catch (error) {
+            logger.warn({ error: error?.message }, 'rust group cipher failed, falling back to js group cipher');
+            return fallback();
+        }
+    };
     const ensureSenderKeyAndCreateSkdm = async (group, meId) => {
         const senderName = jidToSignalSenderKeyName(group, meId);
         const senderNameStr = senderName.toString();
@@ -54,10 +90,12 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
     const repository = {
         decryptGroupMessage({ group, authorJid, msg }) {
             const senderName = jidToSignalSenderKeyName(group, authorJid);
-            const cipher = new GroupCipher(storage, senderName);
 
             return parsedKeys.transaction(async () => {
-                return cipher.decrypt(msg);
+                return withRustGroup(async (bridge) => {
+                    const cipher = new bridge.GroupCipher(rustStorage, senderName.getGroupId(), rustAddress(bridge, senderName));
+                    return Buffer.from(await cipher.decrypt(msg));
+                }, () => new GroupCipher(storage, senderName).decrypt(msg));
             }, group);
         },
         async processSenderKeyDistributionMessage({ item, authorJid }) {
@@ -68,16 +106,17 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
             const senderName = jidToSignalSenderKeyName(item.groupId, authorJid);
             const senderMsg = new SenderKeyDistributionMessage(null, null, null, null, item.axolotlSenderKeyDistributionMessage);
             const senderNameStr = senderName.toString();
-            const { [senderNameStr]: senderKey } = await auth.keys.get('sender-key', [senderNameStr]);
-            if (!senderKey) {
-                await storage.storeSenderKey(senderName, new SenderKeyRecord());
-            }
             return parsedKeys.transaction(async () => {
-                const { [senderNameStr]: senderKey } = await auth.keys.get('sender-key', [senderNameStr]);
-                if (!senderKey) {
-                    await storage.storeSenderKey(senderName, new SenderKeyRecord());
-                }
-                await builder.process(senderName, senderMsg);
+                return withRustGroup(async (bridge) => {
+                    const skdm = bridge.SenderKeyDistributionMessage.deserialize(item.axolotlSenderKeyDistributionMessage);
+                    await new bridge.GroupSessionBuilder(rustStorage).process(rustSenderKeyName(bridge, senderName), skdm);
+                }, async () => {
+                    const { [senderNameStr]: senderKey } = await auth.keys.get('sender-key', [senderNameStr]);
+                    if (!senderKey) {
+                        await storage.storeSenderKey(senderName, new SenderKeyRecord());
+                    }
+                    await builder.process(senderName, senderMsg);
+                });
             }, item.groupId);
         },
         async decryptMessage({ jid, type, ciphertext }) {
@@ -123,15 +162,29 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
         },
         async encryptGroupMessage({ group, meId, data }) {
             return parsedKeys.transaction(async () => {
-                const { senderName, skdm } = await ensureSenderKeyAndCreateSkdm(group, meId);
-                const ciphertext = await new GroupCipher(storage, senderName).encrypt(data);
-                return { ciphertext, senderKeyDistributionMessage: skdm.serialize() };
+                return withRustGroup(async (bridge) => {
+                    const senderName = jidToSignalSenderKeyName(group, meId);
+                    const skdm = await new bridge.GroupSessionBuilder(rustStorage).create(rustSenderKeyName(bridge, senderName));
+                    const cipher = new bridge.GroupCipher(rustStorage, senderName.getGroupId(), rustAddress(bridge, senderName));
+                    const ciphertext = await cipher.encrypt(data);
+                    return { ciphertext: Buffer.from(ciphertext), senderKeyDistributionMessage: Buffer.from(skdm.serialize()) };
+                }, async () => {
+                    const { senderName, skdm } = await ensureSenderKeyAndCreateSkdm(group, meId);
+                    const ciphertext = await new GroupCipher(storage, senderName).encrypt(data);
+                    return { ciphertext, senderKeyDistributionMessage: skdm.serialize() };
+                });
             }, group);
         },
         async getSenderKeyDistributionMessage({ group, meId }) {
             return parsedKeys.transaction(async () => {
-                const { skdm } = await ensureSenderKeyAndCreateSkdm(group, meId);
-                return skdm.serialize();
+                return withRustGroup(async (bridge) => {
+                    const senderName = jidToSignalSenderKeyName(group, meId);
+                    const skdm = await new bridge.GroupSessionBuilder(rustStorage).create(rustSenderKeyName(bridge, senderName));
+                    return Buffer.from(skdm.serialize());
+                }, async () => {
+                    const { skdm } = await ensureSenderKeyAndCreateSkdm(group, meId);
+                    return skdm.serialize();
+                });
             }, group);
         },
         async hasSenderKey({ group, meId }) {
