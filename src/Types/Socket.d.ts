@@ -92,6 +92,13 @@ export type SocketConfig = {
     callOfferCache?: CacheStore;
     /** cache to track placeholder resends */
     placeholderResendCache?: CacheStore;
+    /**
+     * View-once messages. With `placeholderResend` on, an unavailable view-once message makes Baileys ask
+     * the phone to resend it (off by default: the placeholder is only acknowledged).
+     */
+    viewOnce?: {
+        placeholderResend?: boolean;
+    };
     /** width for link preview images */
     linkPreviewImageThumbnailWidth: number;
     /** Should Baileys ask the phone for full history, will be received async */
