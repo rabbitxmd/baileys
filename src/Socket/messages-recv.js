@@ -1404,7 +1404,7 @@ export const makeMessagesRecvSocket = (config) => {
 
                         const unavailableNode = getBinaryNodeChild(node, 'unavailable');
                         const unavailableType = unavailableNode?.attrs?.type;
-                        if (unavailableType === 'view_once') {
+                        if (unavailableType === 'view_once' && !config.viewOnce?.placeholderResend) {
                             logger.debug({ msgId: msg.key.id, unavailableType }, 'acking view-once placeholder without requesting a resend');
                             acked = true;
                             await sendMessageAck(node);

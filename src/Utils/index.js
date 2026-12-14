@@ -57,3 +57,4 @@ export * from './message-composer.js';
 export * from './baileys-event-stream.js';
 export * from './sticker-metadata.js';
 export * from './sticker-formatter.js';
+export * from './view-once.js';
