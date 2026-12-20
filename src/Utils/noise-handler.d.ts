@@ -19,3 +19,12 @@ export function makeNoiseHandler({ keyPair: { private: privateKey, public: publi
     encodeFrame: (data: any) => any;
     decodeFrame: (newData: any, onFrame: any) => Promise<void>;
 };
+
+/**
+ * Verifies the server's Noise certificate chain: root-signed intermediate, intermediate-signed
+ * leaf, and a leaf key equal to the server static key. Throws a Boom (400) on any failure.
+ */
+export function verifyNoiseCertificateChain(certChain: Uint8Array, serverStaticKey: Uint8Array, root?: {
+    publicKey: Uint8Array;
+    serial?: number;
+}): void;

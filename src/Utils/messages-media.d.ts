@@ -45,7 +45,11 @@ export function getStream(item: any, opts: any): Promise<{
     stream: any;
     type: string;
 }>;
-export function getHttpStream(url: any, options?: {}): Promise<any>;
+export function getHttpStream(url: any, options?: {
+    /** when set, redirects are followed only to URLs this accepts; others throw */
+    isAllowedRedirect?: (url: URL) => boolean;
+    [key: string]: any;
+}): Promise<any>;
 export function encryptedStream(media: any, mediaType: any, { logger, saveOriginalFileIfRequired, opts }?: {
     logger?: any;
     saveOriginalFileIfRequired?: any;
@@ -143,3 +147,6 @@ export function decryptMediaRetryData({ ciphertext, iv }: {
 }, mediaKey: any, msgId: any): proto.MediaRetryNotification;
 export function getStatusCodeForMediaRetry(code: any): any;
 import { proto } from '../../WAProto/index.js';
+
+/** Whether a host may serve WhatsApp media. Only WhatsApp's own domain is accepted. */
+export function isWhatsAppMediaHost(host: string): boolean;

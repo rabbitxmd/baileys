@@ -344,16 +344,44 @@ export async function generateThumbnail(file, mediaType, options) {
         originalImageDimensions
     };
 }
+const MAX_MEDIA_REDIRECTS = 5;
+/** redirect statuses fetch follows; a 304 with a Location is not a redirect */
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 export const getHttpStream = async (url, options = {}) => {
-    const response = await fetch(url.toString(), {
-        dispatcher: options.dispatcher,
-        method: 'GET',
-        headers: options.headers
-    });
+    const { isAllowedRedirect } = options;
+    let current = new URL(url.toString());
+    const initialOrigin = current.origin;
+    let response;
+    for (let redirects = 0;; redirects++) {
+        const headers = new Headers(options.headers);
+        if (current.origin !== initialOrigin) {
+            // credentials are for the original host only
+            headers.delete('authorization');
+            headers.delete('cookie');
+            headers.delete('proxy-authorization');
+        }
+        response = await fetch(current.toString(), {
+            dispatcher: options.dispatcher,
+            method: 'GET',
+            headers,
+            signal: options.signal,
+            // without a redirect check, fetch follows redirects itself as before
+            redirect: isAllowedRedirect ? 'manual' : 'follow'
+        });
+        const location = response.headers.get('location');
+        if (!isAllowedRedirect || !REDIRECT_STATUSES.has(response.status) || !location) {
+            break;
+        }
+        await response.body?.cancel();
+        const next = new URL(location, current);
+        if (redirects >= MAX_MEDIA_REDIRECTS || !isAllowedRedirect(next)) {
+            throw new Boom('Media redirect is not allowed', { statusCode: 400, data: { url: next.host } });
+        }
+        current = next;
+    }
     if (!response.ok) {
         throw new Boom(`Failed to fetch stream from ${url}`, { statusCode: response.status, data: { url } });
     }
-
     return response.body instanceof Readable ? response.body : Readable.fromWeb(response.body);
 };
 export const encryptedStream = async (media, mediaType, { logger, saveOriginalFileIfRequired, opts } = {}, hkdfInfo) => {
@@ -451,23 +479,78 @@ const AES_CHUNK_SIZE = 16;
 const toSmallestChunkSize = (num) => {
     return Math.floor(num / AES_CHUNK_SIZE) * AES_CHUNK_SIZE;
 };
-export const getUrlFromDirectPath = (directPath, host = DEF_MEDIA_HOST) => `https://${host}${directPath}`;
-const extractHost = (url) => {
-    if (!url)
-        return undefined;
+const invalidMediaUrl = (message) => new Boom(message, { statusCode: 400 });
+export const getUrlFromDirectPath = (directPath, host = DEF_MEDIA_HOST) => {
+    // directPath comes from the message. It must be a path, or it could change the
+    // host the request goes to (for example "@attacker.example/x" or ".attacker.example/x").
+    if (typeof directPath !== 'string' || !directPath.startsWith('/') || directPath.startsWith('//')) {
+        throw invalidMediaUrl('Invalid media directPath');
+    }
+    const url = `https://${host}${directPath}`;
+    let parsed;
+    let expectedHost;
     try {
-        return new URL(url).host;
+        parsed = new URL(url);
+        expectedHost = new URL(`https://${host}`).host;
+    }
+    catch {
+        throw invalidMediaUrl('Invalid media URL');
+    }
+    if (parsed.protocol !== 'https:' || parsed.host !== expectedHost) {
+        throw invalidMediaUrl('Invalid media URL');
+    }
+    return url;
+};
+// Some media messages (stickers, voice notes, images) carry a `url` on `a.whatsapp.net`,
+// which doesn't resolve. Their `directPath` is valid, so it must go to the default host.
+const PLACEHOLDER_MEDIA_HOST = 'a.whatsapp.net';
+const MEDIA_HOST_DOMAIN = 'whatsapp.net';
+/** Whether a host may serve WhatsApp media. Only WhatsApp's own domain is accepted. */
+export const isWhatsAppMediaHost = (host) => {
+    const hostname = host.toLowerCase();
+    return hostname !== PLACEHOLDER_MEDIA_HOST && hostname.endsWith(`.${MEDIA_HOST_DOMAIN}`);
+};
+/**
+ * Parses a media URL carried by a message and returns it only if it is an https URL
+ * on a WhatsApp media host, with no port and no credentials.
+ * Message content is controlled by the sender, so anything else is ignored.
+ */
+const parseTrustedMediaUrl = (url, trustedHost) => {
+    if (!url) {
+        return undefined;
+    }
+    try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== 'https:' ||
+            parsed.port ||
+            parsed.username ||
+            parsed.password ||
+            (!isWhatsAppMediaHost(parsed.hostname) && parsed.host !== trustedHost)) {
+            return undefined;
+        }
+        return parsed;
     }
     catch {
         return undefined;
     }
 };
 export const downloadContentFromMessage = async ({ mediaKey, directPath, url }, type, opts = {}) => {
-
-    const fallbackHost = opts.host ?? extractHost(url);
-    const downloadUrl = directPath ? getUrlFromDirectPath(directPath, fallbackHost) : url;
+    // Host: explicit opt > WhatsApp media host parsed from `url` > DEF_MEDIA_HOST.
+    // `url` and `directPath` come from the sender, so neither may pick an arbitrary host.
+    // a host the caller passed explicitly (for example its own upload host) is trusted too
+    const trustedUrl = parseTrustedMediaUrl(url, opts.host);
+    let downloadUrl;
+    if (directPath) {
+        downloadUrl = getUrlFromDirectPath(directPath, opts.host ?? trustedUrl?.host);
+    }
+    else if (url) {
+        if (!trustedUrl) {
+            throw invalidMediaUrl('Media URL is not on a WhatsApp media host');
+        }
+        downloadUrl = trustedUrl.toString();
+    }
     if (!downloadUrl) {
-        throw new Boom('No valid media URL or directPath present in message', { statusCode: 400 });
+        throw invalidMediaUrl('No valid media URL or directPath present in message');
     }
     const keys = await getMediaKeys(mediaKey, type);
     return downloadEncryptedContent(downloadUrl, keys, opts);
@@ -503,9 +586,16 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv }, {
         }
     }
 
+    // Redirects must stay on the same host or a WhatsApp media host, so a redirect
+    // can't take the download somewhere the URL check refused.
+    const initialHost = new URL(downloadUrl).host;
     const fetched = await getHttpStream(downloadUrl, {
         ...(options || {}),
-        headers
+        headers,
+        isAllowedRedirect: next => next.protocol === 'https:' &&
+            !next.username &&
+            !next.password &&
+            (next.host === initialHost || (!next.port && isWhatsAppMediaHost(next.hostname)))
     });
     let remainingBytes = Buffer.from([]);
     let aes;
