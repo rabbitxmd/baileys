@@ -33,7 +33,18 @@ export function makeSocket(config: any): {
     sendNode: (frame: any) => Promise<void>;
     logout: (msg: any) => Promise<void>;
     end: (error: any) => Promise<void>;
+    /** Connects a socket created with `autoConnect: false`. Resolves once the connection is open. */
+    connect: () => Promise<void>;
+    /** Closes the connection and keeps the socket for a later `connect()`. */
+    disconnect: (error?: Error) => Promise<void>;
+    /** Releases the socket for good. It cannot connect again. */
+    destroy: (error?: Error) => Promise<void>;
+    /** Where the socket is in its life. */
+    getStatus: () => import("../Types/index.js").SocketStatus;
+    readonly status: import("../Types/index.js").SocketStatus;
     registerSocketEndHandler: (handler: any) => void;
+    /** Runs when a connection ends; the socket may connect again. */
+    registerConnectionEndHandler: (handler: any) => void;
     onUnexpectedError: (err: any, msg: any) => void;
     uploadPreKeys: (count?: number) => Promise<void>;
     uploadPreKeysToServerIfRequired: () => Promise<void>;

@@ -7,6 +7,7 @@ import type { AuthenticationState, LIDMapping, SignalAuthState, TransactionCapab
 import type { GroupMetadata } from './GroupMetadata.js';
 import { type MediaConnInfo, type WAMessageKey } from './Message.js';
 import type { SignalRepositoryWithLIDStore } from './Signal.js';
+import type { DisconnectInitiator } from './State.js';
 export type WAVersion = [number, number, number];
 export type WABrowserDescription = [string, string, string];
 export type CacheStore = {
@@ -31,6 +32,20 @@ export type PossiblyExtendedCacheStore = CacheStore & {
 export type PatchedMessageWithRecipientJID = proto.IMessage & {
     recipientJid?: string;
 };
+export type ReconnectContext = {
+    /** the error that closed the connection */
+    error: Error | undefined;
+    /** the Boom status code of `error`, if any (see `DisconnectReason`) */
+    statusCode: number | undefined;
+    /** who ended the connection */
+    initiatedBy: DisconnectInitiator;
+    /** 1 for the first reconnect after a connection opened or `connect()` was called */
+    attempt: number;
+    /** whether the account is paired (`creds.me` is set) */
+    isLoggedIn: boolean;
+};
+/** Returns the delay in ms before reconnecting, or `false` to stay disconnected. */
+export type ReconnectPolicy = (context: ReconnectContext) => number | false;
 export type SocketConfig = {
     /** the WS url to connect to WA */
     waWebSocketUrl: string | URL;
@@ -40,6 +55,19 @@ export type SocketConfig = {
     defaultQueryTimeoutMs: number | undefined;
     /** ping-pong interval for WS connection */
     keepAliveIntervalMs: number;
+    /**
+     * `true` (the default): the socket connects at once and is destroyed when the connection ends,
+     * as in earlier releases. `false`: the socket stays alive between connections. Call `connect()`
+     * to start, and it reconnects by itself according to `reconnect`.
+     */
+    autoConnect?: boolean;
+    /**
+     * Reconnect policy for sockets created with `autoConnect: false`. Ignored otherwise.
+     * - `true` or not set: `defaultReconnectPolicy`
+     * - `false`: never reconnect by itself
+     * - a function: returns the delay in ms before reconnecting, or `false` to stay disconnected
+     */
+    reconnect?: boolean | ReconnectPolicy;
     /** should baileys use the mobile api instead of the multi device api
      * @deprecated This feature has been removed
      */

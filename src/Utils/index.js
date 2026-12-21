@@ -7,6 +7,7 @@ export * from './validate-connection.js';
 export * from './crypto.js';
 export * from './signal.js';
 export * from './noise-handler.js';
+export * from './reconnect.js';
 export * from './history.js';
 export * from './chat-utils.js';
 export * from './lt-hash.js';
