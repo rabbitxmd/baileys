@@ -90,6 +90,18 @@ export const ensureLTHashStateVersion = (state) => {
     return state;
 };
 export const MAX_SYNC_ATTEMPTS = 2;
+/**
+ * Thrown by `decodePatches` when the snapshot MAC of a patch does not match the hash computed from it.
+ * The state built from that patch must not be kept, so the caller resyncs the collection from a snapshot.
+ */
+export class LTHashMismatchError extends Error {
+    constructor(patchName, version) {
+        super(`LTHash verification failed for patch "${patchName}" at version ${version}`);
+        this.name = 'LTHashMismatchError';
+        this.patchName = patchName;
+        this.version = version;
+    }
+}
 
 export const isMissingKeyError = (error) => {
     return error?.data?.isMissingKey === true;
@@ -355,8 +367,8 @@ export const decodePatches = async (name, syncds, initial, getAppStateSyncKey, o
             const result = mutationKeys(keyEnc.keyData);
             const computedSnapshotMac = generateSnapshotMac(newState.hash, newState.version, name, result.snapshotMacKey);
             if (Buffer.compare(snapshotMac, computedSnapshotMac) !== 0) {
-                logger?.warn({ name, version: newState.version }, 'LTHash verification failed, skipping remaining patches');
-                break;
+                logger?.warn({ name, version: newState.version }, 'LTHash verification failed, throwing LTHashMismatchError so the caller can resync from a snapshot');
+                throw new LTHashMismatchError(name, newState.version);
             }
         }
 

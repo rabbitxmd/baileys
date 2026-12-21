@@ -98,6 +98,10 @@ export type SignalKeyStore = {
     set(data: SignalDataSet): Awaitable<void>;
     /** clear all the data in the store */
     clear?(): Awaitable<void>;
+    /** iterate every stored entry of a type (used by migrateAuthState) */
+    list?<T extends keyof SignalDataTypeMap>(type: T): AsyncIterable<[id: string, value: SignalDataTypeMap[T]]>;
+    /** iterate only the ids of a type */
+    listIds?<T extends keyof SignalDataTypeMap>(type: T): AsyncIterable<string>;
 };
 export type SignalKeyStoreWithTransaction = SignalKeyStore & {
     isInTransaction: () => boolean;
