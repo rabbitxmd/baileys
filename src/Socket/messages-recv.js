@@ -1719,7 +1719,7 @@ export const makeMessagesRecvSocket = (config) => {
         if (getBinaryNodeChild(node, 'enc'))
             return handleMessage(node);
         try {
-            const { fullMessage: msg } = decodeMessageNode(node, authState.creds.me.id, authState.creds.me.lid || '');
+            const { fullMessage: msg, author } = decodeMessageNode(node, authState.creds.me.id, authState.creds.me.lid || '');
             msg.message = { groupStatusMessageV2: { message: {} } };
             msg.messageStubParameters = ['group_status_stanza'];
             await sendMessageAck(node);
@@ -1728,7 +1728,7 @@ export const makeMessagesRecvSocket = (config) => {
             await upsertMessage(msg, node.attrs.offline ? 'append' : 'notify');
         }
         catch (error) {
-            logger.debug({ error, node: binaryNodeToString(node) }, 'could not read group status stanza');
+            logger.warn({ error, node: binaryNodeToString(node) }, 'could not read group status stanza');
             await sendMessageAck(node).catch(() => { });
         }
     };

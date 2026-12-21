@@ -125,13 +125,25 @@ const findStanzaNode = (node, predicate, depth = 0) => {
  * True when a raw stanza is a NEW group status post: a `<status from="group@g.us">` stanza, or a `<message>`
  * carrying `<meta is_group_status="true"/>`. Reactions, edits, pins, revokes and "group was mentioned" notices are not.
  */
+const findGroupStatusMeta = (stanza) => findStanzaNode(stanza, node => node.tag === 'meta' &&
+    !!node.attrs &&
+    Object.entries(node.attrs).some(([key, value]) => /group.?status/i.test(key) && !/mention/i.test(key) && !/^(false|0|)$/i.test(String(value))));
+/**
+ * True when the stanza itself says "group status": a `<status>` stanza from a group, or a message carrying
+ * `<meta is_group_status="true"/>`. Unlike `isGroupStatusStanza` this also holds for reactions, edits and other
+ * add-ons sent to a group status, so it is the right check for flagging a received message.
+ */
+export const isGroupStatusFlagStanza = (stanza) => {
+    const attrs = stanza?.attrs;
+    if (!attrs?.id || !isJidGroup(attrs.from))
+        return false;
+    return stanza.tag === 'status' || !!findGroupStatusMeta(stanza);
+};
 export const isGroupStatusStanza = (stanza) => {
     const attrs = stanza?.attrs;
     if (!attrs?.id || !isJidGroup(attrs.from))
         return false;
-    const flagged = findStanzaNode(stanza, node => node.tag === 'meta' &&
-        !!node.attrs &&
-        Object.entries(node.attrs).some(([key, value]) => /group.?status/i.test(key) && !/mention/i.test(key) && !/^(false|0|)$/i.test(String(value))));
+    const flagged = findGroupStatusMeta(stanza);
     if (stanza.tag !== 'status' && !flagged)
         return false;
     const meta = flagged || findStanzaNode(stanza, node => node.tag === 'meta');
@@ -146,6 +158,10 @@ export const isGroupStatusStanza = (stanza) => {
     return true;
 };
 
+/** True when the proto carries a group status post wrapper. */
+export const hasGroupStatusWrapper = (message) => !!message?.groupStatusMessageV2?.message || !!message?.groupStatusMessage?.message;
+/** True for a group status post, or for an add-on (reaction, edit, ...) that arrived flagged as a group status. */
+export const isGroupStatusMessage = (msg) => msg?.isGroupStatus === true || hasGroupStatusWrapper(msg?.message);
 /** Puts a decoded message inside the group status wrapper, unless it already is. */
 export const wrapGroupStatusMessage = (message) => {
     if (!message || typeof message !== 'object')
@@ -318,6 +334,9 @@ export function decodeMessageNode(stanza, meId, meLid) {
             fullMessage.key.isNewsletterSender = true;
         }
     }
+    if (isGroupStatusFlagStanza(stanza)) {
+        fullMessage.isGroupStatus = true;
+    }
     if (key.fromMe) {
         fullMessage.status = proto.WebMessageInfo.Status.SERVER_ACK;
     }
@@ -448,6 +467,10 @@ export const decryptMessageNode = (stanza, meId, meLid, repository, logger) => {
                 }
             }
 
+            // a group status the sender already wrapped carries no stanza flag
+            if (isJidGroup(fullMessage.key?.remoteJid) && hasGroupStatusWrapper(fullMessage.message)) {
+                fullMessage.isGroupStatus = true;
+            }
             if (!decryptables && !fullMessage.key?.isViewOnce) {
                 fullMessage.messageStubType = proto.WebMessageInfo.StubType.CIPHERTEXT;
                 fullMessage.messageStubParameters = [NO_MESSAGE_FOUND_ERROR_TEXT];
