@@ -7,6 +7,7 @@ import { areJidsSameUser, isHostedLidUser, isHostedPnUser, isJidBroadcast, isJid
 import { aesDecryptGCM, hmacSign } from './crypto.js';
 import { getKeyAuthor, toNumber } from './generics.js';
 import { downloadAndProcessHistorySyncNotification } from './history.js';
+import { decryptMessageAddon, getMessageAddonKind, makeAddonParentLookup } from './message-addon.js';
 import { buildMergedTcTokenIndexWrite, resolveTcTokenJid } from './tc-token-utils.js';
 const REAL_MSG_STUB_TYPES = new Set([
     WAMessageStubType.CALL_MISSED_GROUP_VIDEO,
@@ -229,7 +230,86 @@ const buildEditUpdate = (args) => {
         }
     };
 };
-const processMessage = async (message, { shouldProcessHistoryMsg, placeholderResendCache, ev, creds, signalRepository, keyStore, logger, options, getMessage }) => {
+/**
+ * Decrypt a received addon (poll vote, encrypted reaction or comment, event or poll edit)
+ * and surface it through the events apps already handle.
+ * Event responses and message edits keep their own branches in `processMessage`.
+ */
+async function processMessageAddon(message, { ev, creds, signalRepository, getMessage, logger, upsertType }) {
+    const result = await decryptMessageAddon({ key: message.key, message: message.message, messageTimestamp: message.messageTimestamp }, {
+        me: { id: creds.me.id, lid: creds.me.lid },
+        getParent: makeAddonParentLookup(getMessage),
+        lidMapping: signalRepository.lidMapping,
+        logger
+    });
+    if (!result.ok) {
+        const quiet = result.reason === 'parent-missing' || result.reason === 'secret-missing';
+        logger?.[quiet ? 'debug' : 'warn']({ key: message.key, kind: result.kind, reason: result.reason, targetKey: result.targetKey, err: result.error }, 'could not decrypt message addon');
+        return;
+    }
+    const content = normalizeMessageContent(message.message);
+    switch (result.kind) {
+        case 'pollVote':
+            ev.emit('messages.update', [
+                {
+                    key: result.targetKey,
+                    update: {
+                        pollUpdates: [
+                            {
+                                pollUpdateMessageKey: message.key,
+                                vote: result.message,
+                                senderTimestampMs: toNumber(content?.pollUpdateMessage?.senderTimestampMs)
+                            }
+                        ]
+                    }
+                }
+            ]);
+            break;
+        case 'eventResponse': {
+            const eventResponse = {
+                eventResponseMessageKey: message.key,
+                senderTimestampMs: result.message.timestampMs,
+                response: result.message
+            };
+            ev.emit('messages.update', [{ key: result.targetKey, update: { eventResponses: [eventResponse] } }]);
+            break;
+        }
+        case 'encReaction':
+            ev.emit('messages.reaction', [{ key: result.targetKey, reaction: { ...result.message, key: message.key } }]);
+            break;
+        case 'eventEdit':
+        case 'messageEdit':
+        case 'pollEdit': {
+            const edit = result.message.protocolMessage;
+            if (!edit?.editedMessage) {
+                logger?.warn({ key: message.key, kind: result.kind }, 'decrypted edit carries no edited message');
+                break;
+            }
+            ev.emit('messages.update', [
+                {
+                    key: { ...message.key, id: result.targetKey.id },
+                    update: {
+                        message: { editedMessage: { message: edit.editedMessage } },
+                        messageTimestamp: edit.timestampMs
+                            ? Math.floor(toNumber(edit.timestampMs) / 1000)
+                            : message.messageTimestamp
+                    }
+                }
+            ]);
+            break;
+        }
+        case 'encComment': {
+            const comment = { ...message, message: result.message, commentMetadata: { commentParentKey: result.targetKey } };
+            ev.emit('messages.upsert', { messages: [comment], type: upsertType ?? 'notify' });
+            break;
+        }
+        default:
+            // poll add-option payloads have no field in the bundled WAProto yet; callers can
+            // still decrypt them with decryptMessageAddon
+            logger?.debug({ key: message.key, kind: result.kind }, 'decrypted message addon has no event mapping');
+    }
+}
+const processMessage = async (message, { shouldProcessHistoryMsg, placeholderResendCache, ev, creds, signalRepository, keyStore, logger, options, getMessage, upsertType }) => {
     const meId = creds.me.id;
     const { accountSettings } = creds;
     const chat = { id: jidNormalizedUser(getChatId(message.key)) };
@@ -556,6 +636,9 @@ const processMessage = async (message, { shouldProcessHistoryMsg, placeholderRes
         catch (err) {
             logger?.warn({ err, targetKey }, 'failed to decrypt secretEncryptedMessage MESSAGE_EDIT');
         }
+    }
+    else if (getMessageAddonKind(content)) {
+        await processMessageAddon(message, { ev, creds, signalRepository, getMessage, logger, upsertType });
     }
     else if (message.messageStubType) {
         const jid = message.key?.remoteJid;

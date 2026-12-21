@@ -1252,7 +1252,8 @@ export const makeChatsSocket = (config) => {
                 keyStore: authState.keys,
                 logger,
                 options: config.options,
-                getMessage
+                getMessage,
+                upsertType: type
             })
         ]);
 
