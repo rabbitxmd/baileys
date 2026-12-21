@@ -334,6 +334,19 @@ export function decodeMessageNode(stanza, meId, meLid) {
             fullMessage.key.isNewsletterSender = true;
         }
     }
+    // what kind of status this is: a personal status (status@broadcast), or a <status> stanza from a group or channel
+    const statusKind = isJidStatusBroadcast(from)
+        ? 'personal'
+        : stanza.tag === 'status'
+            ? isJidGroup(from)
+                ? 'group'
+                : isJidNewsletter(from)
+                    ? 'channel'
+                    : undefined
+            : undefined;
+    if (statusKind) {
+        fullMessage.statusKind = statusKind;
+    }
     if (isGroupStatusFlagStanza(stanza)) {
         fullMessage.isGroupStatus = true;
     }
