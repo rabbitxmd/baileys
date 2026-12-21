@@ -50,6 +50,15 @@ export namespace DECRYPTION_RETRY_CONFIG {
 export function getDecryptionRetryReason(error: any): any;
 /** True when a raw stanza is a new group status post (a group `<status>` stanza or `<meta is_group_status>`). */
 export function isGroupStatusStanza(stanza: any): boolean;
+/**
+ * True when the stanza itself says "group status": a group `<status>` stanza or `<meta is_group_status>`.
+ * Also true for reactions, edits and other add-ons sent to a group status.
+ */
+export function isGroupStatusFlagStanza(stanza: any): boolean;
+/** True when the proto carries a group status post wrapper. */
+export function hasGroupStatusWrapper(message: any): boolean;
+/** True for a group status post, or for an add-on that arrived flagged as a group status. */
+export function isGroupStatusMessage(msg: { isGroupStatus?: boolean; message?: any } | null | undefined): boolean;
 /** Wraps a decoded message in groupStatusMessageV2 unless it already is. */
 export function wrapGroupStatusMessage(message: any): any;
 export namespace NACK_REASONS {
