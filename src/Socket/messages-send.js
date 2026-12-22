@@ -48,7 +48,7 @@ export const buildMemberLabelMessage = (jid, memberLabel) => {
 export const makeMessagesSocket = (config) => {
     const { logger, linkPreviewImageThumbnailWidth, generateHighQualityLinkPreview, options: httpRequestOptions, patchMessageBeforeSending, cachedGroupMetadata, enableRecentMessageCache, maxMsgRetryCount } = config;
     const sock = makeNewsletterSocket(config);
-    const { ev, authState, messageMutex, signalRepository, upsertMessage, query, fetchPrivacySettings, sendNode, groupMetadata, groupToggleEphemeral, registerSocketEndHandler, registerConnectionEndHandler } = sock;
+    const { ev, authState, messageMutex, signalRepository, upsertMessage, query, fetchPrivacySettings, sendNode, groupMetadata, groupToggleEphemeral, registerSocketEndHandler, registerConnectionEndHandler, messageSecretStore } = sock;
     const getLIDForPN = signalRepository.lidMapping.getLIDForPN.bind(signalRepository.lidMapping);
 
     const inFlightTcTokenIssuance = new Set();
@@ -470,6 +470,7 @@ export const makeMessagesSocket = (config) => {
         msgId = msgId || generateMessageIDV2(meId);
         if (!isRetryResend) {
             rememberOutboundMessage(msgId, jid, message);
+            messageSecretStore.remember({ remoteJid: jid, fromMe: true, id: msgId }, message, unixTimestampSeconds());
         }
         useUserDevicesCache = useUserDevicesCache !== false;
         useCachedGroupMetadata = useCachedGroupMetadata !== false && !isStatus;
