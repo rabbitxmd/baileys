@@ -7,7 +7,7 @@ import { proto } from '../../WAProto/index.js';
 import { DEF_CALLBACK_PREFIX, DEF_TAG_PREFIX, INITIAL_PREKEY_COUNT, MIN_PREKEY_COUNT, NOISE_WA_HEADER, PROCESSABLE_HISTORY_TYPES, TimeMs, UPLOAD_TIMEOUT, PAIRING_RESPONSE_GRACE_MS } from '../Defaults/index.js';
 import { NewChatMessageCappingStatusType, QueryIds, ReachoutTimelockEnforcementType } from '../Types/index.js';
 import { DisconnectReason, XWAPaths } from '../Types/index.js';
-import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getCompanionPlatformId, getErrorCodeFromStreamError, getNextPreKeysNode, makeEventBuffer, makeNoiseHandler, promiseTimeout, sanitizeBrowser, signedKeyPair, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../Utils/index.js';
+import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getPairingCodePlatform, getErrorCodeFromStreamError, getNextPreKeysNode, makeEventBuffer, makeNoiseHandler, promiseTimeout, sanitizeBrowser, signedKeyPair, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../Utils/index.js';
 import { assertNodeErrorFree, binaryNodeToString, encodeBinaryNode, getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildren, isLidUser, jidDecode, jidEncode, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { BinaryInfo } from '../WAM/BinaryInfo.js';
 import { USyncQuery, USyncUser } from '../WAUSync/index.js';
@@ -746,6 +746,7 @@ export const makeSocket = (config) => {
             name: '~'
         };
         ev.emit('creds.update', authState.creds);
+        const pairingPlatform = getPairingCodePlatform(browser);
         let response;
         try {
             response = await query({
@@ -779,12 +780,12 @@ export const makeSocket = (config) => {
                             {
                                 tag: 'companion_platform_id',
                                 attrs: {},
-                                content: getCompanionPlatformId(browser)
+                                content: pairingPlatform.id
                             },
                             {
                                 tag: 'companion_platform_display',
                                 attrs: {},
-                                content: `${browser[1]} (${browser[0]})`
+                                content: pairingPlatform.display
                             },
                             {
                                 tag: 'link_code_pairing_nonce',

@@ -38,6 +38,25 @@ export const getCompanionPlatformId = (browser) => {
     return getCompanionWebClientType(browser).toString();
 };
 
+/** OS names WhatsApp is known to accept in `companion_platform_display`. */
+const PAIRING_CODE_OS = ['Mac OS', 'Windows', 'Ubuntu'];
+/**
+ * The platform fields of a pairing code request. WhatsApp answers it with bad-request when the display
+ * has a custom app name, so those fall back to `Chrome` and `Mac OS`. The linked device keeps the
+ * configured name, which is sent separately in the registration.
+ */
+export const getPairingCodePlatform = (browser) => {
+    const [os, browserName] = browser;
+    const nameLower = typeof browserName === 'string' ? browserName.toLowerCase() : '';
+    // [name, 'Android', ''] is the Android companion, not a web browser
+    if (nameLower.includes('android')) {
+        return { id: getCompanionPlatformId(browser), display: `${browserName} (${os})` };
+    }
+    const name = Object.prototype.hasOwnProperty.call(BROWSER_NAME_MAP, nameLower) ? browserName : 'Chrome';
+    const knownOs = PAIRING_CODE_OS.includes(os) ? os : 'Mac OS';
+    return { id: getCompanionPlatformId([knownOs, name, browser[2]]), display: `${name} (${knownOs})` };
+};
+
 export const buildPairingQRData = (ref, noiseKeyB64, identityKeyB64, advB64, browser) => {
     return 'https://wa.me/settings/linked_devices#' + [
         ref,
