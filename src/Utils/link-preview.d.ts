@@ -11,3 +11,9 @@ export function getUrlInfo(text: any, opts?: {
     description: any;
     originalThumbnailUrl: any;
 } | undefined>;
+
+/**
+ * Throws unless `url` is http(s) and every address its host resolves to is public.
+ * @returns the first resolved address
+ */
+export function assertPublicHttpUrl(url: string): Promise<string>;

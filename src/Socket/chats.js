@@ -63,7 +63,7 @@ export const readSpamReportResult = (sent, result) => {
 export const makeChatsSocket = (config) => {
     const { logger, markOnlineOnConnect, fireInitQueries, appStateMacVerification, shouldIgnoreJid, shouldSyncHistoryMessage, getMessage } = config;
     const sock = makeSocket(config);
-    const { ev, ws, authState, generateMessageTag, sendNode, query, signalRepository, onUnexpectedError, sendUnifiedSession, registerSocketEndHandler } = sock;
+    const { ev, ws, authState, generateMessageTag, sendNode, query, signalRepository, onUnexpectedError, sendUnifiedSession, registerSocketEndHandler, registerConnectionEndHandler } = sock;
     const getLIDForPN = signalRepository.lidMapping.getLIDForPN.bind(signalRepository.lidMapping);
     let privacySettings;
 
@@ -1252,7 +1252,8 @@ export const makeChatsSocket = (config) => {
                 keyStore: authState.keys,
                 logger,
                 options: config.options,
-                getMessage
+                getMessage,
+                upsertType: type
             })
         ]);
 
@@ -1360,6 +1361,15 @@ export const makeChatsSocket = (config) => {
         catch (error) {
             logger.warn({ lid, pn, error }, 'Failed to store LID-PN mapping');
         }
+    });
+    // sync state belongs to one connection; the next one starts from Connecting again
+    registerConnectionEndHandler(() => {
+        if (awaitingSyncTimeout) {
+            clearTimeout(awaitingSyncTimeout);
+            awaitingSyncTimeout = undefined;
+        }
+        syncState = SyncState.Connecting;
+        privacySettings = undefined;
     });
     registerSocketEndHandler(() => {
         if (awaitingSyncTimeout) {
