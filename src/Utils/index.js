@@ -9,6 +9,7 @@ export * from './signal.js';
 export * from './noise-handler.js';
 export * from './reconnect.js';
 export * from './message-addon.js';
+export * from './message-secret-store.js';
 export * from './message-secret-crypto.js';
 export * from './history.js';
 export * from './chat-utils.js';

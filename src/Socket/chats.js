@@ -5,7 +5,7 @@ import { proto } from '../../WAProto/index.js';
 import { DEFAULT_CACHE_TTLS, HISTORY_SYNC_PAUSED_TIMEOUT_MS, PROCESSABLE_HISTORY_TYPES } from '../Defaults/index.js';
 import { ALL_WA_PATCH_NAMES, SPAM_FLOWS } from '../Types/index.js';
 import { SyncState } from '../Types/State.js';
-import { chatModificationToAppPatch, decodePatches, decodeSyncdSnapshot, encodeSyncdPatch, ensureLTHashStateVersion, extractSyncdPatches, generateProfilePicture, getHistoryMsg, isAppStateSyncIrrecoverable, isMissingKeyError, MAX_SYNC_ATTEMPTS, newLTHashState, processSyncAction } from '../Utils/index.js';
+import { MessageSecretStore, chatModificationToAppPatch, decodePatches, decodeSyncdSnapshot, encodeSyncdPatch, ensureLTHashStateVersion, extractSyncdPatches, generateProfilePicture, getHistoryMsg, isAppStateSyncIrrecoverable, isMissingKeyError, MAX_SYNC_ATTEMPTS, newLTHashState, processSyncAction } from '../Utils/index.js';
 import { makeMutex } from '../Utils/make-mutex.js';
 import processMessage from '../Utils/process-message.js';
 import { buildTcTokenFromJid } from '../Utils/tc-token-utils.js';
@@ -65,6 +65,12 @@ export const makeChatsSocket = (config) => {
     const sock = makeSocket(config);
     const { ev, ws, authState, generateMessageTag, sendNode, query, signalRepository, onUnexpectedError, sendUnifiedSession, registerSocketEndHandler, registerConnectionEndHandler } = sock;
     const getLIDForPN = signalRepository.lidMapping.getLIDForPN.bind(signalRepository.lidMapping);
+    // keeps message secrets across restarts so poll votes, reactions and edits keep decrypting without `getMessage`
+    const messageSecretStore = new MessageSecretStore(authState.keys, () => authState.creds.me?.id, logger, signalRepository.lidMapping);
+    registerSocketEndHandler(() => {
+        messageSecretStore.close();
+        void messageSecretStore.flush();
+    });
     let privacySettings;
 
     const serverProps = {
@@ -654,6 +660,7 @@ export const makeChatsSocket = (config) => {
         return {
             onMutation(mutation) {
                 processSyncAction(mutation, ev, authState.creds.me, isInitialSync ? { accountSettings: authState.creds.accountSettings } : undefined, logger);
+                void messageSecretStore.applySyncAction(mutation);
             }
         };
     };
@@ -1253,7 +1260,8 @@ export const makeChatsSocket = (config) => {
                 logger,
                 options: config.options,
                 getMessage,
-                upsertType: type
+                upsertType: type,
+                messageSecretStore
             })
         ]);
 
@@ -1430,6 +1438,7 @@ export const makeChatsSocket = (config) => {
     };
     return {
         ...sock,
+        messageSecretStore,
         checkAccountHealth,
         findUserId,
         serverProps,

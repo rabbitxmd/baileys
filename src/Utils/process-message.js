@@ -235,10 +235,14 @@ const buildEditUpdate = (args) => {
  * and surface it through the events apps already handle.
  * Event responses and message edits keep their own branches in `processMessage`.
  */
-async function processMessageAddon(message, { ev, creds, signalRepository, getMessage, logger, upsertType }) {
+async function processMessageAddon(message, { ev, creds, signalRepository, getMessage, logger, upsertType, messageSecretStore }) {
     const result = await decryptMessageAddon({ key: message.key, message: message.message, messageTimestamp: message.messageTimestamp }, {
         me: { id: creds.me.id, lid: creds.me.lid },
-        getParent: makeAddonParentLookup(getMessage),
+        getParent: async (key) => {
+            // the persisted secret first, then the app's own message store
+            const stored = await messageSecretStore?.get(key);
+            return stored ?? makeAddonParentLookup(getMessage)(key);
+        },
         lidMapping: signalRepository.lidMapping,
         logger
     });
@@ -309,9 +313,10 @@ async function processMessageAddon(message, { ev, creds, signalRepository, getMe
             logger?.debug({ key: message.key, kind: result.kind }, 'decrypted message addon has no event mapping');
     }
 }
-const processMessage = async (message, { shouldProcessHistoryMsg, placeholderResendCache, ev, creds, signalRepository, keyStore, logger, options, getMessage, upsertType }) => {
+const processMessage = async (message, { shouldProcessHistoryMsg, placeholderResendCache, ev, creds, signalRepository, keyStore, logger, options, getMessage, upsertType, messageSecretStore }) => {
     const meId = creds.me.id;
     const { accountSettings } = creds;
+    messageSecretStore?.rememberMessages([message]);
     const chat = { id: jidNormalizedUser(getChatId(message.key)) };
     const isRealMsg = isRealMessage(message);
     if (isRealMsg) {
@@ -376,6 +381,7 @@ const processMessage = async (message, { shouldProcessHistoryMsg, placeholderRes
                             .catch(err => logger?.warn({ err }, 'failed to store LID-PN mappings from history sync'));
                     }
                     await storeTcTokensFromHistorySync(data.chats, signalRepository, keyStore, logger);
+                    messageSecretStore?.rememberMessages(data.messages ?? []);
                     ev.emit('messaging-history.set', {
                         ...data,
                         isLatest: histNotification.syncType !== proto.HistorySync.HistorySyncType.ON_DEMAND ? isLatest : undefined,
@@ -405,6 +411,7 @@ const processMessage = async (message, { shouldProcessHistoryMsg, placeholderRes
                 }
                 break;
             case proto.Message.ProtocolMessage.Type.REVOKE:
+                void messageSecretStore?.forget([{ ...message.key, id: protocolMsg.key.id }]);
                 ev.emit('messages.update', [
                     {
                         key: {
@@ -638,7 +645,7 @@ const processMessage = async (message, { shouldProcessHistoryMsg, placeholderRes
         }
     }
     else if (getMessageAddonKind(content)) {
-        await processMessageAddon(message, { ev, creds, signalRepository, getMessage, logger, upsertType });
+        await processMessageAddon(message, { ev, creds, signalRepository, getMessage, logger, upsertType, messageSecretStore });
     }
     else if (message.messageStubType) {
         const jid = message.key?.remoteJid;

@@ -84,6 +84,16 @@ export type SignalDataTypeMap = {
         senderTimestamp?: number;
     };
     'identity-key': Uint8Array;
+    /** Secret of a sent, received or synced message, so addons to it decrypt after a restart. Custom key stores must accept this type. */
+    'message-secret': MessageSecretRecord;
+};
+export type MessageSecretRecord = {
+    /** the 32-byte secret */
+    secret: Uint8Array;
+    /** when the message was sent, in seconds */
+    timestampS?: number;
+    /** when the message expires, in seconds (disappearing timer, or 24 hours for a status). Unset when it does not expire */
+    expiresAtS?: number;
 };
 export type SignalDataSet = {
     [T in keyof SignalDataTypeMap]?: {
