@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { makeAuthStateFromStore } from '../src/Utils/auth-store.js';
 import { makeCacheableSignalKeyStore } from '../src/Utils/auth-utils.js';
-import { useMultiFileAuthState } from '../src/Utils/use-multi-file-auth-state.js';
+import { AuthFileCorruptError, useMultiFileAuthState } from '../src/Utils/use-multi-file-auth-state.js';
 import { useSingleFileAuthState } from '../src/Utils/use-single-file-auth-state.js';
 import { useNekoDBAuth } from '../src/Utils/useNekoDBAuth.js';
 
@@ -105,7 +105,7 @@ test('multi-file auth rejects corrupt credentials instead of replacing them', as
         await auth.saveCreds();
         const credsPath = join(folder, 'creds.json');
         await writeFile(credsPath, '{truncated');
-        await assert.rejects(() => useMultiFileAuthState(folder), /failed to read auth file.*creds\.json/);
+        await assert.rejects(() => useMultiFileAuthState(folder), error => error instanceof AuthFileCorruptError && /creds\.json/.test(error.path) && /failed to read auth file.*creds\.json/.test(error.message));
         assert.equal(await readFile(credsPath, 'utf8'), '{truncated');
     });
 });

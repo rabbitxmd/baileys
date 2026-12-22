@@ -139,6 +139,31 @@ export const isGroupStatusFlagStanza = (stanza) => {
         return false;
     return stanza.tag === 'status' || !!findGroupStatusMeta(stanza);
 };
+/**
+ * The sending device can put message-level context beside `deviceSentMessage`.
+ * Keep it on the unwrapped message so linked devices can resolve associations and message secrets.
+ */
+export const unwrapDeviceSentMessage = (msg) => {
+    const inner = msg.deviceSentMessage?.message;
+    if (!inner) {
+        return msg;
+    }
+    const outerContext = msg.messageContextInfo;
+    if (!outerContext) {
+        return inner;
+    }
+    const innerContext = inner.messageContextInfo;
+    const context = {
+        ...outerContext,
+        ...Object.fromEntries(Object.entries(innerContext ?? {}).filter(([, value]) => value !== null && value !== undefined))
+    };
+    // Protobuf decoding initializes an absent repeated field to an empty array.
+    if (!innerContext?.threadId?.length && outerContext.threadId?.length) {
+        context.threadId = outerContext.threadId;
+    }
+    inner.messageContextInfo = context;
+    return inner;
+};
 export const isGroupStatusStanza = (stanza) => {
     const attrs = stanza?.attrs;
     if (!attrs?.id || !isJidGroup(attrs.from))
@@ -437,7 +462,7 @@ export const decryptMessageNode = (stanza, meId, meLid, repository, logger) => {
                                 throw new Error(`Unknown e2e type: ${e2eType}`);
                         }
                         let msg = proto.Message.decode(e2eType !== 'plaintext' ? unpadRandomMax16(msgBuffer) : msgBuffer);
-                        msg = msg.deviceSentMessage?.message || msg;
+                        msg = unwrapDeviceSentMessage(msg);
                         if (msg.senderKeyDistributionMessage) {
 
                             try {

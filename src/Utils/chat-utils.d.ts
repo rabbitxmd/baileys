@@ -20,6 +20,15 @@ export function newLTHashState(): {
 };
 export function ensureLTHashStateVersion(state: any): any;
 export const MAX_SYNC_ATTEMPTS: 2;
+/**
+ * Thrown by `decodePatches` when the snapshot MAC of a patch does not match the hash computed from it.
+ * The caller resyncs the collection from a snapshot.
+ */
+export class LTHashMismatchError extends Error {
+    readonly patchName: string;
+    readonly version: number;
+    constructor(patchName: string, version: number);
+}
 export function isMissingKeyError(error: any): boolean;
 export function isAppStateSyncIrrecoverable(error: any, attempts: any): boolean;
 export function encodeSyncdPatch({ type, index, syncAction, apiVersion, operation }: {

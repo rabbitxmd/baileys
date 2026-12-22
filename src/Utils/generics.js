@@ -374,3 +374,16 @@ export function bytesToCrockford(buffer) {
 export function encodeNewsletterMessage(message) {
     return proto.Message.encode(message).finish();
 }
+
+/**
+ * Runs `work` on the microtask queue, detached from the caller. Synchronous throws and rejections are
+ * reported through `logger.error` with `context` and never escape as unhandled rejections.
+ */
+export function runDetached(work, logger, context = {}) {
+    Promise.resolve()
+        .then(work)
+        .catch((err) => {
+        // `err` goes last so a caller-supplied context.err cannot shadow the real exception
+        logger.error?.({ ...context, err }, 'runDetached: detached work rejected');
+    });
+}

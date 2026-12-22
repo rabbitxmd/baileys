@@ -74,7 +74,10 @@ export function makeCacheableSignalKeyStore(store, logger, _cache) {
                 await store.clear?.();
                 await cache.flushAll();
             });
-        }
+        },
+        // listing bypasses the cache so a migration always sees what is durably stored
+        ...(store.list ? { list: (type) => store.list(type) } : {}),
+        ...(store.listIds ? { listIds: (type) => store.listIds(type) } : {})
     };
 }
 

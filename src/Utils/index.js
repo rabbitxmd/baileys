@@ -14,6 +14,8 @@ export * from './history.js';
 export * from './chat-utils.js';
 export * from './lt-hash.js';
 export * from './auth-utils.js';
+export * from './migrate-auth-state.js';
+export * from './lock-manager.js';
 export * from './use-multi-file-auth-state.js';
 export * from './use-single-file-auth-state.js';
 export * from './use-sqlite-auth-state.js';

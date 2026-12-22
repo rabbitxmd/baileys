@@ -1,4 +1,5 @@
 /* RabbitXmd Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import type { proto } from "../../WAProto/index.js";
 /**
  * Decode the received node as a message.
  * @note this will only parse the message, not decrypt it
@@ -114,3 +115,6 @@ export function decryptMessageNode(stanza: any, meId: any, meLid: any, repositor
     author: any;
     decrypt(): Promise<number | undefined>;
 };
+
+/** Unwraps `deviceSentMessage`, keeping the outer `messageContextInfo` (merged over by the inner one). */
+export declare const unwrapDeviceSentMessage: (msg: proto.IMessage) => proto.IMessage;

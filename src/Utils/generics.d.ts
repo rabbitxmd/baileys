@@ -62,3 +62,7 @@ export function getCallStatusFromNode({ tag, attrs }: {
 }): string;
 export function getCodeFromWSError(error: any): number;
 export function isWABusinessPlatform(platform: any): boolean;
+export function runDetached(work: () => Promise<unknown>, logger: {
+    warn?: (obj: unknown, msg?: string) => void;
+    error?: (obj: unknown, msg?: string) => void;
+}, context?: Record<string, unknown>): void;
