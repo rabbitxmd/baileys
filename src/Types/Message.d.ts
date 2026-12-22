@@ -11,6 +11,16 @@ export type WAMessage = proto.IWebMessageInfo & {
     messageStubParameters?: any;
     category?: string;
     retryCount?: number;
+    /**
+     * Set on a message received in a group status: a post, or a reaction/edit sent to one.
+     * `isGroupStatusMessage` also checks the `groupStatusMessageV2` wrapper.
+     */
+    isGroupStatus?: boolean;
+    /**
+     * Which kind of status the message belongs to: `personal` (status@broadcast), or `group` / `channel`
+     * for a `<status>` stanza from a group or channel. Not set on other messages.
+     */
+    statusKind?: 'personal' | 'group' | 'channel';
 };
 export declare const AssociationType: typeof proto.MessageAssociation.AssociationType;
 export declare const ButtonHeaderType: typeof proto.Message.ButtonsMessage.HeaderType;
